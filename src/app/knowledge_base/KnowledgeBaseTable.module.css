@@ -1,0 +1,47 @@
+.tableBorder {
+  border: 1px solid #c0bdbd;
+}
+
+.tableHeaderRow {
+  border-bottom: 1px solid #c0bdbd;
+}
+
+.tableRowBorder {
+  border-bottom: 1px solid #c0bdbd;
+}
+
+/* Category badge background and text color classes */
+.category-badge-getting-started {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.category-badge-api {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.category-badge-database {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.category-badge-security {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.category-badge-framework {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.category-badge-components {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.category-badge-architecture {
+  background-color: #ecfdf5;
+  color: #047857;
+}

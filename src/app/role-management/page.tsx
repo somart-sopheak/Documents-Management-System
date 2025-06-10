@@ -1,0 +1,57 @@
+// app/role-management/page.tsx
+'use client'
+
+import AdminNavBar from '@/components/navbar/admin/AdminNavBar'
+import RoleManagement from '@/components/roleManagement/admin/RoleManagement'
+import { useSidebar } from '@/context/SidebarContext'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useAuth, UserRole } from '../../context/AuthContext'
+
+export default function RoleManagementPage() {
+  const { user, logout, isLoading } = useAuth()
+  const router = useRouter()
+  const { isCollapsed, setIsCollapsed } = useSidebar()
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/login')
+    }
+  }, [user, isLoading, router])
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">Loading...</div>
+    )
+  }
+  const isAdmin = user && user.role === UserRole.ADMIN
+
+  if (!isAdmin) {
+    // If not admin, redirect or show a message
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div>
+          <h2 className="text-xl font-semibold mb-4">Access Denied</h2>
+          <p>You do not have permission to view this page.</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f3f4f6] flex flex-col">
+      <div className="flex flex-1">
+        {/* Sidebar on the left */}
+        <div className="flex-shrink-0">
+          <AdminNavBar logout={logout} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
+        </div>
+        {/* Main Content Area fills available space */}
+        <div className={`flex-1 overflow-auto ${isCollapsed ? 'pl-20' : 'pl-[315px]'}`}>
+          <div>
+            <RoleManagement />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

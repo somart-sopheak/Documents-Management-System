@@ -1,0 +1,9 @@
+/* components/AdminNavBar.module.css */
+.scrollbarHidden::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbarHidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
