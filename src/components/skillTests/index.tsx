@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Toolbar from '../Toolbar'
 import RecentTests from '../dashboard/user/RecentTests'
 import { IoPlayCircleOutline } from 'react-icons/io5'
 import Link from 'next/link'
+import TechnologyTabs from './TechnologyTabs'
+import NotFoundResult from '../NotFoundResult'
+import { getLevelColor } from '@/utils/getLevelColor'
 
 interface TestResult {
   title: string
@@ -19,11 +22,12 @@ interface Course {
   id: number
   title: string
   description: string
-  duration: string
+  duration: number
   questions: number
   passRate: number
   level: string
   tags: string[]
+  technology: string
 }
 
 interface Props {
@@ -33,7 +37,7 @@ interface Props {
 }
 
 const SkillTests: React.FC<Props> = ({ testResults, courses, technologies }) => {
-  const [activeTab, setActiveTab] = useState('JavaScript')
+  const [data, setData] = useState<Course[]>(courses)
   const [searchTerm, setSearchTerm] = useState('')
   const [filerOptions, setFilterOptions] = useState<{ value: string; label: string }[]>([])
 
@@ -54,13 +58,61 @@ const SkillTests: React.FC<Props> = ({ testResults, courses, technologies }) => 
 
   const handleFilter = (value: string, label: string) => {
     setFilterOptions((prev) => {
-      const exists = prev.some((item) => item.value === value && item.label === label)
-      if (exists) return prev
-      return [...prev, { value, label }]
-    })
+      // Remove the filter if the value is "default"
+      if (value === 'default') {
+        return prev.filter((item) => item.label !== label)
+      }
 
-    console.log(filerOptions)
+      // Replace existing filter for the label or add new one
+      const updated = prev.filter((item) => item.label !== label)
+      return [...updated, { value, label }]
+    })
   }
+
+  const handleSearch = (value: string) => {
+    setSearchTerm(value)
+  }
+
+  // Todo: set debounce for search
+  useEffect(() => {
+    let results = courses
+
+    // Apply selected filters
+    if (filerOptions.length > 0) {
+      results = results.filter((x) => {
+        return filerOptions.every((filter) => {
+          if (filter.label === 'Level') {
+            return x.level === filter.value
+          }
+          if (filter.label === 'Tag') {
+            return x.tags?.includes(filter.value)
+          }
+          if (filter.label === 'Duration') {
+            const duration = x.duration // assuming duration is in minutes
+            if (filter.value === '< 30 min') return duration < 30
+            if (filter.value === '30-60 min') return duration >= 30 && duration <= 60
+            if (filter.value === '> 60 min') return duration > 60
+          }
+          if (filter.label === 'Technology') {
+            return x.technology === filter.value
+          }
+          return true
+        })
+      })
+    }
+
+    // Apply search filter
+    if (searchTerm.trim() !== '') {
+      const lowerSearch = searchTerm.toLowerCase()
+      results = results.filter(
+        (course) =>
+          course.title.toLowerCase().includes(lowerSearch) ||
+          course.description.toLowerCase().includes(lowerSearch)
+      )
+    }
+
+    setData(results)
+  }, [filerOptions, searchTerm, courses])
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -70,52 +122,23 @@ const SkillTests: React.FC<Props> = ({ testResults, courses, technologies }) => 
         <div className="mt-8">
           <Toolbar
             searchTerm={searchTerm}
-            handleSearch={() => null}
+            handleSearch={handleSearch}
             filters={filters}
             handleFilter={handleFilter}
           />
         </div>
 
-        <TechnologyTabs
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          technologies={technologies}
-        />
+        <TechnologyTabs technologies={technologies} handleFilter={handleFilter} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.map((course) => (
-            <CourseCard key={course.id} {...course} />
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-interface TechnologyTabsProps {
-  technologies: string[]
-  activeTab: string
-  setActiveTab: (v: string) => void
-}
-
-const TechnologyTabs: React.FC<TechnologyTabsProps> = (props) => {
-  const { technologies, activeTab, setActiveTab } = props
-  return (
-    <div className="mb-8">
-      <div className="flex flex-wrap gap-2">
-        {technologies.map((tech) => (
-          <button
-            key={tech}
-            onClick={() => setActiveTab(tech)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              activeTab === tech
-                ? 'bg-blue-600 text-white'
-                : 'bg-white text-gray-600 hover:text-gray-900 border border-gray-300'
-            }`}
-          >
-            {tech}
-          </button>
-        ))}
+        {data.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {data.map((course) => (
+              <CourseCard key={course.id} {...course} />
+            ))}
+          </div>
+        ) : (
+          <NotFoundResult text="Courses Not Found!" />
+        )}
       </div>
     </div>
   )
@@ -123,19 +146,6 @@ const TechnologyTabs: React.FC<TechnologyTabsProps> = (props) => {
 
 const CourseCard: React.FC<Course> = (props) => {
   const { id, title, description, level, duration, questions, passRate, tags } = props
-
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'Beginner':
-        return 'bg-green-100 text-green-800'
-      case 'Intermediate':
-        return 'bg-orange-100 text-orange-800'
-      case 'Advance':
-        return 'bg-red-100 text-red-800'
-      default:
-        return 'bg-gray-100 text-gray-800'
-    }
-  }
 
   return (
     <div
@@ -156,7 +166,7 @@ const CourseCard: React.FC<Course> = (props) => {
       <p className="text-sm text-gray-600 mb-4">{description}</p>
 
       <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-        <span>{duration}</span>
+        <span>{duration} min</span>
         <span>•</span>
         <span>{questions} Questions</span>
         <span>•</span>

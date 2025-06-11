@@ -1,56 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Toolbar from '../Toolbar'
+import NotFoundResult from '../NotFoundResult'
+import { Document } from '.'
 
-const DocumentAndAiSection = () => {
+interface Props {
+  documents: Document[]
+}
+
+const DocumentAndAiSection: React.FC<Props> = ({ documents }) => {
+  const [data, setData] = useState(documents)
   const [activeTab, setActiveTab] = useState('Documents')
   const [searchTerm, setSearchTerm] = useState('')
-
-  const documents = [
+  const [filerOptions, setFilterOptions] = useState<{ value: string; label: string }[]>([
     {
-      id: 1,
-      title: 'DBX Developer Guide',
-      category: 'Frontend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API', 'JavaScript'],
+      label: 'Status',
+      value: 'active',
     },
-    {
-      id: 2,
-      title: 'DBX Developer Guide',
-      category: 'Backend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API'],
-    },
-    {
-      id: 3,
-      title: 'DBX Developer Guide',
-      category: 'Frontend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API'],
-    },
-    {
-      id: 4,
-      title: 'DBX Developer Guide',
-      category: 'Backend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API'],
-    },
-    {
-      id: 5,
-      title: 'DBX Developer Guide',
-      category: 'Frontend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API'],
-    },
-    {
-      id: 6,
-      title: 'DBX Developer Guide',
-      category: 'Backend',
-      lastModified: '12-Mar-2024',
-      tags: ['Guide', 'API'],
-    },
-  ]
+  ])
 
   const filters = [
     { label: 'Category', options: ['Frontend', 'Backend', 'Full Stack'] },
@@ -58,22 +26,84 @@ const DocumentAndAiSection = () => {
     { label: 'Last Modify', options: ['Today', 'This Week', 'This Month'] },
   ]
 
-  const handleSearch = (v: string) => {
-    setSearchTerm(v)
+  const handleFilter = (value: string, label: string) => {
+    setFilterOptions((prev) => {
+      if (value === 'default') {
+        return prev.filter((item) => item.label !== label)
+      }
+
+      const updated = prev.filter((item) => item.label !== label)
+      return [...updated, { value, label }]
+    })
   }
+
+  const handleSearch = (value: string) => {
+    setSearchTerm(value)
+  }
+
+  // Todo: set debounce for search
+  useEffect(() => {
+    let results = documents
+
+    // Apply selected filters
+    if (filerOptions.length > 0) {
+      results = results.filter((x) => {
+        return filerOptions.every((filter) => {
+          if (filter.label === 'Tag') {
+            return x.tags?.includes(filter.value)
+          }
+
+          if (filter.label === 'Category') {
+            return x.category === filter.value
+          }
+
+          if (filter.label === 'Last Modify') {
+            return x.lastModified === filter.value
+          }
+          return true
+        })
+      })
+    }
+
+    // Apply search filter
+    if (searchTerm.trim() !== '') {
+      setFilterOptions([])
+      const lowerSearch = searchTerm.toLowerCase()
+      results = results.filter((path) => path.title.toLowerCase().includes(lowerSearch))
+    }
+
+    setData(results)
+  }, [filerOptions, searchTerm, documents])
 
   return (
     <div className="mt-12">
       <div className="max-w-7xl mx-auto">
         <HeaderTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
-        <Toolbar searchTerm={searchTerm} handleSearch={handleSearch} filters={filters} />
+        {activeTab === 'Documents' ? (
+          <div>
+            <Toolbar
+              searchTerm={searchTerm}
+              handleSearch={handleSearch}
+              filters={filters}
+              handleFilter={handleFilter}
+            />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {documents.map((doc) => (
-            <DocumentCard key={doc.id} {...doc} />
-          ))}
-        </div>
+            {data.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {data.map((doc) => (
+                  <DocumentCard key={doc.id} {...doc} />
+                ))}
+              </div>
+            ) : (
+              <NotFoundResult text="Documents Not Found!" />
+            )}
+          </div>
+        ) : (
+          <div className="text-center text-black min-h-40 grid place-content-center">
+            AI Content here
+          </div>
+        )}
       </div>
     </div>
   )
@@ -92,7 +122,7 @@ const HeaderTabs: React.FC<HeaderTabsProps> = ({ activeTab, setActiveTab }) => {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
+            className={`cursor-pointer py-2 px-1 border-b-2 font-medium text-sm ${
               activeTab === tab
                 ? 'border-blue-500 text-blue-600'
                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'

@@ -9,7 +9,7 @@ interface Props {
   searchTerm: string
   handleSearch: (v: string) => void
   filters: FilterOption[]
-  handleFilter?: (v: string, l: string) => void
+  handleFilter: (v: string, l: string) => void
 }
 
 const Toolbar: React.FC<Props> = ({ searchTerm, handleSearch, filters, handleFilter }) => {
@@ -55,7 +55,7 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({ label, options, onCh
       className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
       onChange={(e) => onChange?.(e.target.value)}
     >
-      <option>{label}</option>
+      <option value="default">{label}</option>
       {options.map((option, idx) => (
         <option key={idx} value={option}>
           {option}

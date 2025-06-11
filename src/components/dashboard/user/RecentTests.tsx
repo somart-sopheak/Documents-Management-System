@@ -11,30 +11,21 @@ interface TestResultProps {
   passRate: string
 }
 
-interface RecentTestsProps {
+interface Props {
   testResults: TestResultProps[]
 }
 
-const RecentTests: React.FC<RecentTestsProps> = ({ testResults }) => {
+const RecentTests: React.FC<Props> = ({ testResults }) => {
   return (
     <div>
       <h2 className="text-xl font-semibold text-gray-900 mb-6">Recent Test Results</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {testResults.map((result, index) => (
           <TestResultCard key={index} {...result} />
         ))}
       </div>
     </div>
   )
-}
-
-interface TestResultProps {
-  title: string
-  description: string
-  score: number
-  duration: string
-  questions: number
-  passRate: string
 }
 
 const TestResultCard: React.FC<TestResultProps> = ({
@@ -64,7 +55,7 @@ const TestResultCard: React.FC<TestResultProps> = ({
       <div className="mb-4">
         <div className="flex items-center justify-between gap-3 mb-4">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <span className={`text-xl font-bold ${scoreColor}`}>{score}</span>
+          <span className={`text-xl font-bold ${scoreColor}`}>{score}/100</span>
         </div>
         <p className="text-sm text-gray-600 mb-4">{description}</p>
       </div>
