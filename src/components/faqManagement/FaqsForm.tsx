@@ -15,9 +15,9 @@ interface Props {
 const FaqsForm: React.FC<Props> = ({
   editingFaq,
   newQuestion,
+  newAnswer,
   setNewQuestion,
   setNewAnswer,
-  newAnswer,
   cancelEdit,
   updateFAQ,
   addFAQ,

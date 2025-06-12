@@ -100,9 +100,9 @@ export default function FaqManagement() {
       <FaqsForm
         editingFaq={editingFaq}
         newQuestion={newQuestion}
+        newAnswer={newAnswer}
         setNewQuestion={setNewQuestion}
         setNewAnswer={setNewAnswer}
-        newAnswer={newAnswer}
         cancelEdit={cancelEdit}
         updateFAQ={updateFAQ}
         addFAQ={addFAQ}
