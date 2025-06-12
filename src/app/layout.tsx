@@ -1,4 +1,5 @@
 // app/layout.tsx
+import { RouterProgress } from '@/components/RouteProgress'
 import { SidebarProvider } from '@/context/SidebarContext'
 import '@/styles/globals.css'
 import type { Metadata } from 'next'
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className} suppressHydrationWarning={true}>
         <AuthProvider>
           <SidebarProvider>
+            <RouterProgress />
             <div className="min-h-screen bg-[#062D74]">{children}</div>
           </SidebarProvider>
         </AuthProvider>

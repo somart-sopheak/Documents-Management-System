@@ -1,5 +1,5 @@
 // components/dashboard/UserDashboard.tsx
-import { User } from '../../context/AuthContext';
+import { User } from '@/context/AuthContext';
 
 export default function UserDashboard({ user }: { user: User }) {
   return (
