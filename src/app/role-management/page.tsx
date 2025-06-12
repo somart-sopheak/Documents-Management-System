@@ -2,7 +2,7 @@
 'use client'
 
 import AdminNavBar from '@/components/navbar/admin/AdminNavBar'
-import RoleManagement from '@/components/roleManagement/admin/RoleManagement'
+import AdminRoleManagement from '@/components/roleManagement/admin/AdminRoleManagement'
 import { useSidebar } from '@/context/SidebarContext'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
@@ -48,7 +48,7 @@ export default function RoleManagementPage() {
         {/* Main Content Area fills available space */}
         <div className={`flex-1 overflow-auto ${isCollapsed ? 'pl-20' : 'pl-[315px]'}`}>
           <div>
-            <RoleManagement />
+            <AdminRoleManagement />
           </div>
         </div>
       </div>

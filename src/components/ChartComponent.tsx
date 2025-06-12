@@ -7,14 +7,23 @@ import {
   PointElement,
   Title,
   Tooltip,
-} from 'chart.js';
-import { Bar, Line } from 'react-chartjs-2';
+} from 'chart.js'
+import { Bar, Line } from 'react-chartjs-2'
 
 // Register necessary components
-ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip);
+ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Title, Tooltip)
 
-const ChartComponent = ({ title, type, data, yAxisStepSize = 10 }) => {
-  const Chart = type === 'bar' ? Bar : Line;
+type ChartType = 'bar' | 'line'
+
+interface ChartProps {
+  title: string
+  type: ChartType
+  data: any // Replace with a more specific type if possible
+  yAxisStepSize?: number
+}
+
+const ChartComponent = ({ title, type, data, yAxisStepSize = 10 }: ChartProps) => {
+  const Chart = type === 'bar' ? Bar : Line
 
   return (
     <div className="bg-white p-4 rounded shadow w-full h-full flex flex-col">
@@ -41,7 +50,7 @@ const ChartComponent = ({ title, type, data, yAxisStepSize = 10 }) => {
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ChartComponent;
+export default ChartComponent

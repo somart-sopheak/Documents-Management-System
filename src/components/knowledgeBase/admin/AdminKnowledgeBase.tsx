@@ -1,51 +1,21 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
+import { documentsData } from '@/data/SampleData'
+import { getTagClass } from '@/utils/TagUtils'
 import { useRef, useState } from 'react'
+import UploadDocumentModal from '../UploadDocumentModal'
 
 type Document = {
   id: number
   name: string
   Category: string
   tag: string[]
-  status: 0 | 1
+  status: number
   last_modify: string
 }
 
-const documentData: Document[] = [
-  {
-    id: 1,
-    name: 'DBX Developer Guide',
-    Category: 'frontend',
-    tag: ['getting started', 'guide'],
-    status: 1,
-    last_modify: '2025-06-05',
-  },
-  {
-    id: 2,
-    name: 'Key Features Overview',
-    Category: 'backend',
-    tag: ['getting started', 'guide', 'api'],
-    status: 1,
-    last_modify: '2025-06-05',
-  },
-  {
-    id: 3,
-    name: 'Quick Start Tutorial',
-    Category: 'backend',
-    tag: ['guide'],
-    status: 1,
-    last_modify: '2025-06-05',
-  },
-  {
-    id: 4,
-    name: 'How do I reset my API Key?',
-    Category: 'frontend',
-    tag: [],
-    status: 0,
-    last_modify: '2025-06-05',
-  },
-]
+const documentData: Document[] = documentsData
 
 type FilterConfig = {
   key: string
@@ -55,14 +25,13 @@ type FilterConfig = {
   options?: Array<{ value: string | number; label: string }>
 }
 
-const DocumentManagement = () => {
+const AdminDocumentManagement = () => {
   const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({})
   const [searchTerm, setSearchTerm] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const filterRef = useRef<{ resetFilters: () => void; resetSingleFilter: (key: string) => void }>(
     null
   )
-  const [openDropdown, setOpenDropdown] = useState<number | null>(null)
   const [documents, setDocuments] = useState<Document[]>(documentData)
 
   const filterConfig: FilterConfig[] = [
@@ -203,6 +172,33 @@ const DocumentManagement = () => {
     console.log(`Action ${action} on document ${docId}`)
   }
 
+  const handleUpload = (documentData: {
+    name: string
+    category: string
+    status: 'active' | 'inactive'
+    tags: string[]
+    file: File | null
+    description: string
+  }) => {
+    // Create a new document object
+    const newDocument: Document = {
+      id: documents.length + 1,
+      name: documentData.name,
+      Category: documentData.category,
+      tag: documentData.tags,
+      status: documentData.status === 'active' ? 1 : 0,
+      last_modify: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+    }
+
+    // Add to documents state
+    setDocuments([...documents, newDocument])
+
+    if (documentData.file) {
+      console.log('Uploading file:', documentData.file.name)
+      // Add your file upload logic here
+    }
+  }
+
   return (
     <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10">
       <div className="sticky top-0 z-10 pt-5">
@@ -274,6 +270,14 @@ const DocumentManagement = () => {
               </svg>
               <span className="relative z-10">Upload</span>
             </button>
+            {isModalOpen && (
+              <UploadDocumentModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                onUpload={handleUpload}
+                title="Upload New Document"
+              />
+            )}
           </div>
           {/* Active Filters Display */}
           {Object.keys(activeFilters).length > 0 && (
@@ -382,9 +386,7 @@ const DocumentManagement = () => {
                         aria-label={`View tags for ${document.name} document`}
                         title={`View tags for ${document.name} document`}
                       >
-                        <span>
-                          {document.tag.length}
-                        </span>
+                        <span>{document.tag.length}</span>
                         {document.tag.length > 0 && (
                           <span className="transition-transform duration-200 group-hover:rotate-180">
                             {<icon.chevronDown />}
@@ -394,28 +396,10 @@ const DocumentManagement = () => {
                       <div className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-[#E5E7EB] z-10 hidden group-hover:block">
                         <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2 px-2">
                           {document.tag.map((tag, index) => {
-                            const tagColors: Record<string, string> = {
-                              api: '00897B',
-                              'getting started': '26C026',
-                              guide: 'F57C00',
-                              javascript: 'F7DF1E',
-                              typescript: '007ACC',
-                              framework: '6A1B9A',
-                              laravel: 'FF2D20',
-                              php: '777BB4',
-                              'node.js': '3C873A',
-                              python: '306998',
-                              dart: '0175C2',
-                              flutter: '02569B',
-                            }
-                            const borderColor = tagColors[tag.toLowerCase()] || '6B7280' // Fallback to gray if tag not in mapping
+                            const tagClass = getTagClass(tag)
                             return (
                               <li key={index}>
-                                <a
-                                  href="#"
-                                  className="inline-block px-3 py-1 text-sm hover:bg-gray-100 rounded-3xl whitespace-nowrap border"
-                                  style={{ borderColor: `#${borderColor}` }}
-                                >
+                                <a href="#" className={`tag-badge ${tagClass}`}>
                                   {tag}
                                 </a>
                               </li>
@@ -605,4 +589,4 @@ const DocumentManagement = () => {
   )
 }
 
-export default DocumentManagement
+export default AdminDocumentManagement
