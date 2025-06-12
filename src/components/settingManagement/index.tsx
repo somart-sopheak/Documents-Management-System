@@ -7,7 +7,7 @@ import SettingPreferences from './SettingPreferences'
 import SettingSecurity from './SettingSecurity'
 import SettingActionButton from './SettingActionButton'
 
-export default function settingManagement() {
+export default function SettingManagement() {
   const [settings, setSettings] = useState({
     // Profile Settings
     firstName: 'John',
