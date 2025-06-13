@@ -10,6 +10,7 @@ const LottiePlayer = dynamic(
   }
 )
 
+
 const NotFoundResult = ({ text }: { text?: string }) => {
   return (
     <div className="h-50 grid place-content-center text-red-500">
@@ -28,6 +29,7 @@ const NotFoundResult = ({ text }: { text?: string }) => {
           />
           {text || ' Courses Not Found!'}
         </motion.div>
+
       </div>
     </div>
   )

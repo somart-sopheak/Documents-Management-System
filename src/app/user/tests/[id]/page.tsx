@@ -1,5 +1,6 @@
 import SkillTestsQuiz from '@/components/skillTestsQuiz/user'
 
+
 export default function Page() {
   const questions = [
     {
