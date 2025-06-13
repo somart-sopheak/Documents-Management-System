@@ -1,9 +1,10 @@
 import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
+import NotFoundResult from '@/components/NotFoundResult'
 import { learningPathData, moduleData } from '@/data/SampleData'
 import { getTagClass } from '@/utils/TagUtils'
 import { useRouter } from 'next/navigation'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import CreateModuleModal from '../CreateModuleModal'
 
 type Module = {
@@ -35,7 +36,8 @@ const AdminModuleManagement = () => {
     resetFilters: () => void
     resetSingleFilter: (key: string) => void
   }>(null)
-
+  const [expandedModules, setExpandedModules] = useState<number | null>(null)
+  const [selectedModules, setSelectedModules] = useState('')
   const router = useRouter()
 
   const modules: Module[] = moduleData
@@ -45,6 +47,24 @@ const AdminModuleManagement = () => {
     Published: 1,
     Draft: 2,
     Archived: 3,
+  }
+
+  const [isHovered, setIsHovered] = useState(false)
+  const dropdownRef = useRef<HTMLButtonElement>(null)
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 })
+
+  useEffect(() => {
+    if (isHovered && dropdownRef.current) {
+      const btnRect = dropdownRef.current.getBoundingClientRect()
+      setDropdownPosition({
+        top: btnRect.bottom + window.scrollY,
+        left: btnRect.left + window.scrollX,
+      })
+    }
+  }, [isHovered])
+
+  const toggleExpanded = (pathId: number) => {
+    setExpandedModules((current) => (current === pathId ? null : pathId))
   }
 
   // Dynamically generate category options from moduleData
@@ -123,7 +143,6 @@ const AdminModuleManagement = () => {
       ],
     },
   ]
-
   const filteredModules = useMemo(() => {
     const currentStatus = statusMap[activeTab]
 
@@ -229,13 +248,18 @@ const AdminModuleManagement = () => {
     const matchedPaths = learningPathData.filter((item) => ids.includes(item.id))
 
     return (
-      <div className="bg-white border rounded-md shadow-lg z-10 max-h-60">
-        <div className="py-2 px-3 space-y-1 min-w-max">
+      <div className="bg-white border rounded-md shadow-lg z-10 max-h-60 overflow-hidden">
+        <div className="py-2 px-3 space-y-1 max-w-xs overflow-y-auto custom-scrollbar">
           {matchedPaths.length > 0 ? (
             matchedPaths.map((path) => (
-              <div key={path.id} className="text-sm whitespace-nowrap">
+              <div
+                key={path.id}
+                className="text-sm whitespace-nowrap overflow-hidden text-ellipsis"
+              >
                 <span className="font-medium text-blue-600">{path.id}</span> -{' '}
-                <span className="text-gray-700">{path.title}</span>
+                <span className="text-gray-700 truncate max-w-[180px] inline-block align-middle">
+                  {path.title}
+                </span>
               </div>
             ))
           ) : (
@@ -246,8 +270,19 @@ const AdminModuleManagement = () => {
     )
   }
 
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'Frontend':
+        return 'bg-[#1F77B4]'
+      case 'Backend':
+        return 'bg-[#FF7F0E]'
+      default:
+        return 'bg-gray-300'
+    }
+  }
+
   return (
-    <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10 overflow-auto custom-scrollbar">
+    <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10">
       <div className="pt-5 bg-gray-100">
         <h2 className="text-3xl text-black font-bold my-3">Module Management</h2>
 
@@ -375,124 +410,183 @@ const AdminModuleManagement = () => {
             </div>
           )}
 
-          {/* Tabs for Status */}
-          <div className="flex flex-row gap-3 bg-[#e5e6e7] p-1.5 items-center w-fit rounded-md mt-3 text-sm">
-            {tabs.map((tab) => (
-              <span
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-1 cursor-pointer rounded-md transition-colors ${
-                  activeTab === tab ? 'bg-white text-black' : 'hover:bg-white'
-                }`}
-              >
-                {tab}
-              </span>
-            ))}
+          <div className="flex flex-wrap items-center gap-5 mt-3">
+            {/* Tabs for Status */}
+            <div className="flex flex-row gap-2 bg-[#e5e6e7] p-1 rounded-lg text-sm">
+              {tabs.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-1.5 rounded-md transition-all duration-200 capitalize ${
+                    activeTab === tab
+                      ? 'bg-white text-black shadow-sm'
+                      : 'text-gray-700 hover:bg-white hover:shadow-sm'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Category Legend */}
+            <div className="flex flex-row items-center gap-3 text-xs text-gray-600">
+              <div className="flex items-center gap-1">
+                <span className="bg-[#1F77B4] w-3 h-3 rounded inline-block"></span>
+                <span>Frontend</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="bg-[#FF7F0E] w-3 h-3 rounded inline-block"></span>
+                <span>Backend</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Module List */}
-      <div className="mt-3 gap-3">
+      <div className="space-y-2 mt-4">
         {filteredModules.length > 0 ? (
           filteredModules.map((module) => (
             <div
               key={module.id}
-              className="bg-white px-5 py-3 my-3 rounded-xl shadow-lg flex flex-col"
+              className="flex bg-white border border-gray-200 flex-col rounded-lg overflow-hidden"
             >
-              <div className="flex flex-row justify-between">
-                <h2 className="text-black font-semibold text-lg">{module.name}</h2>
-                <h2
-                  className={`text-lg text-left mr-2 ${
-                    module.category.toLowerCase() === 'frontend'
-                      ? 'text-[#1F77B4]'
-                      : 'text-[#FF7F0E]'
-                  }`}
+              <div className="flex flex-row">
+                {/* Category Badge - Left Side */}
+                <div className={`w-2 ${getCategoryColor(module.category)}`}></div>
+                <div
+                  className="flex items-center w-full justify-between p-4 cursor-pointer hover:bg-gray-50"
+                  onClick={() => {
+                    toggleExpanded(module.id)
+                    setSelectedModules(module.name)
+                  }}
                 >
-                  {module.category}
-                </h2>
+                  <h3 className="text-lg font-medium text-gray-900">{module.name}</h3>
+                  <icon.chevronDown
+                    className={`w-5 h-5 text-gray-400 transform transition-transform ${
+                      expandedModules === module.id ? 'rotate-180' : ''
+                    }`}
+                  />
+                </div>
               </div>
-              <p className="text-[#5C636A] text-sm font-light mt-1">{module.description}</p>
-              <div className="flex flex-row gap-2 text-[#0B1215] text-sm mt-5 mb-3">
-                <div className="flex flex-row gap-1">
-                  <span className="font-bold">ID:</span>
-                  <span className="font-light">{module.id}</span>
-                </div>
-                <div className="w-px bg-gray-600 h-6"></div>
-                <div className="flex flex-row gap-1">
-                  <span className="font-bold">Create Date:</span>
-                  <span className="font-light">{module.create_date}</span>
-                </div>
-                <div className="w-px bg-gray-600 h-6"></div>
-                <div className="flex flex-row gap-1">
-                  <span className="font-bold">Modify Date:</span>
-                  <span className="font-light">{module.last_modify}</span>
-                </div>
-                <div className="w-px bg-gray-600 h-6"></div>
-                <div className="flex flex-row gap-1 ">
-                  <span className="font-bold">Learning Path:</span>
-                  <div className="relative group items-center">
-                    <button
-                      type="button"
-                      className="flex rounded text-[#6B7280] text-sm gap-1 focus:outline-none items-center"
-                      aria-label={`View learning paths for ${module.name}`}
-                    >
-                      <span>{module.learning_path.length}</span>
-                      <span className="transform transition-transform duration-200 group-hover:rotate-180">
-                        {<icon.chevronDown />}
-                      </span>
-                    </button>
+              {/* Expanded Content */}
+              {expandedModules === module.id && (
+                <div className="flex flex-row">
+                  <div className={`w-2 ${getCategoryColor(module.category)}`}></div>
+                  <div className="border-t border-gray-200 px-6 py-3 bg-gray-50 w-full">
+                    <div className="mb-2">
+                      <p className="text-gray-700 mb-5">{module.description}</p>
 
-                    {/* Dropdown content shown on hover */}
-                    <div className="opacity-0 group-hover:opacity-100 absolute top-full left-0 mt-2 w-64 bg-white border rounded-md shadow-lg z-10 transition-opacity duration-200 pointer-events-none group-hover:pointer-events-auto">
-                      <LearningPathDropdown ids={module.learning_path} />
+                      {/* module Details */}
+                      <div className="flex flex-row items-center gap-4 text-sm text-gray-600 mb-4">
+                        <div>
+                          <span className="font-semibold text-gray-800">ID: </span>
+                          {module.id}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Created: </span>
+                          {new Date(module.create_date).toLocaleDateString()}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Last Modify: </span>
+                          {new Date(module.last_modify).toLocaleDateString()}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div className="flex flex-row gap-1">
+                          <span className="font-bold">Learning Path:</span>
+                          <div className="relative group items-center">
+                            <div
+                              className="relative"
+                              onMouseEnter={() => setIsHovered(true)}
+                              onMouseLeave={() => setIsHovered(false)}
+                            >
+                              <button
+                                type="button"
+                                ref={dropdownRef}
+                                className="flex rounded text-[#6B7280] text-sm gap-1 focus:outline-none items-center"
+                                aria-label={`View learning paths for ${module.name}`}
+                              >
+                                <span>{module.learning_path.length}</span>
+                                <span className="transform transition-transform duration-200 group-hover:rotate-180">
+                                  {<icon.chevronDown />}
+                                </span>
+                              </button>
+
+                              {/* Dropdown using fixed positioning */}
+                              {isHovered && (
+                                <div
+                                  className="bg-white border rounded-md shadow-lg z-[9999] w-64 transition-opacity duration-200"
+                                  style={{
+                                    position: 'fixed',
+                                    top: dropdownPosition.top,
+                                    left: dropdownPosition.left,
+                                    opacity: isHovered ? 1 : 0,
+                                    pointerEvents: isHovered ? 'auto' : 'none',
+                                  }}
+                                >
+                                  <LearningPathDropdown ids={module.learning_path} />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Action and Tag section */}
+                      <div className="flex flex-row justify-between">
+                        {/* Tags */}
+                        <div>
+                          <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2">
+                            {module.tag.map((tag, index) => {
+                              const tagClass = getTagClass(tag)
+                              return (
+                                <li key={index}>
+                                  <span
+                                    className={`${tagClass} border-2 rounded-2xl text-sm px-2.5 py-1`}
+                                  >
+                                    {tag}
+                                  </span>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-3">
+                          <button
+                            className="bg-[#edecec] text-black px-3 mx-3 py-1 rounded-md"
+                            onClick={() => {
+                              if (!module.name) {
+                                alert('Please enter a module title first.')
+                                return
+                              }
+                              router.push(
+                                `/module-management/preview/${encodeURIComponent(
+                                  module.name.toLowerCase().replace(/\s+/g, '_')
+                                )}`
+                              )
+                            }}
+                          >
+                            Preview
+                          </button>
+                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Edit
+                          </button>
+                          <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="bg-gray-200 w-full h-[1px]"></div>
-              <div className="flex flex-row items-center justify-between">
-                <div>
-                  <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2">
-                    {module.tag.map((tag, index) => {
-                      const tagClass = getTagClass(tag)
-                      return (
-                        <li key={index}>
-                          <span className={`${tagClass} border-2 rounded-2xl text-sm px-2.5 py-1`}>
-                            {tag}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-                <div className="pt-2">
-                  <button
-                    className="bg-[#edecec] text-black px-3 mx-3 py-1 rounded-md"
-                    onClick={() => {
-                      if (!module.name) {
-                        alert('Please enter a module title first.')
-                        return
-                      }
-                      router.push(
-                        `/module-management/preview/${encodeURIComponent(
-                          module.name.toLowerCase().replace(/\s+/g, '_')
-                        )}`
-                      )
-                    }}
-                  >
-                    Preview
-                  </button>
-                  <button className="bg-[#3B82F6] text-white px-3 mx-3 py-1 rounded-md">
-                    Edit
-                  </button>
-                  <button className="bg-[#EF4444] text-white px-3 py-1 rounded-md">Delete</button>
-                </div>
-              </div>
+              )}
             </div>
           ))
         ) : (
-          <p className="text-gray-500 italic mt-5">No modules found.</p>
+          <NotFoundResult text="No learning paths found!" />
         )}
       </div>
     </div>

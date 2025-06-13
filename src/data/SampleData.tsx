@@ -285,7 +285,20 @@ export const employeeData = [
   },
 ]
 
-export const moduleData = [
+type Module = {
+  id: number
+  name: string
+  category: string
+  status: number
+  create_date: string
+  tag: string[]
+  learning_path: number[]
+  description: string
+  last_modify: string
+  content: ContentBlock[]
+}
+
+export const moduleData: Module[] = [
   {
     id: 1,
     name: 'Python for Data Science',
@@ -296,6 +309,77 @@ export const moduleData = [
     learning_path: [201, 202, 203, 204, 205, 207],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
+    content: [
+      {
+        type: 'header',
+        level: 1,
+        content: 'Introduction to Python',
+      },
+      {
+        type: 'paragraph',
+        content:
+          'Python is a high-level, interpreted programming language known for its simplicity and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming.',
+      },
+      {
+        type: 'table',
+        headers: ['Name', 'Age', 'Occupation'],
+        rows: [
+          ['Alice', '30', 'Engineer'],
+          ['Bob', '25', 'Designer'],
+          ['Charlie', '35', 'Teacher'],
+        ],
+      },
+      {
+        type: 'header',
+        level: 1,
+        content: 'Why Learn Python?',
+      },
+      {
+        type: 'list',
+        items: [
+          'Easy to learn and read',
+          'Used in data science, web development, automation, AI/ML',
+          'Large community and ecosystem',
+          'Cross-platform compatibility',
+        ],
+      },
+      {
+        type: 'code',
+        language: 'python',
+        code: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
+      },
+      {
+        type: 'header',
+        level: 1,
+        content: 'Quiz Time!',
+      },
+      {
+        type: 'mcq',
+        question: 'Which of the following is NOT a valid variable name in Python?',
+        options: ['_myVar', '2ndVar', 'my_var', 'MyVar', 'asda'],
+        correctAnswer: 'B',
+      },
+      {
+        type: 'true_false',
+        question: 'Which of the following is NOT a valid variable name in Python?',
+        correctAnswer: 'true',
+      },
+      {
+        type: 'code_question',
+        question: 'Which of the following is NOT a valid variable name in Python?',
+        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
+        correctAnswer: 'hello',
+        language: 'python',
+      },
+      {
+        type: 'mcq',
+        question: 'Which of the following is NOT a valid variable name in Python?',
+        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
+        correctAnswer: 'A',
+        options: ['A', 'B', 'C', 'D'],
+        language: 'python',
+      },
+    ],
   },
   {
     id: 2,
@@ -307,6 +391,48 @@ export const moduleData = [
     learning_path: [203],
     description: 'Learn the fundamentals of cloud computing and major platforms.',
     last_modify: '2025-06-09',
+    content: [
+      {
+        type: 'header',
+        level: 1,
+        content: 'Getting Started with Node.js',
+      },
+      {
+        type: 'paragraph',
+        content:
+          'Node.js is an open-source, cross-platform JavaScript runtime environment that executes JavaScript code outside a web browser. It’s commonly used for backend services (APIs, microservices).',
+      },
+      {
+        type: 'header',
+        level: 1,
+        content: 'Core Concepts',
+      },
+      {
+        type: 'list',
+        items: [
+          'Event-driven architecture',
+          'Non-blocking I/O',
+          'NPM package manager',
+          'Single-threaded event loop',
+        ],
+      },
+      {
+        type: 'code',
+        language: 'javascript',
+        code: `const http = require('http');\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello World\\n');\n});\n\nserver.listen(3000, () => {\n  console.log('Server running at http://localhost:3000/');\n});`,
+      },
+      {
+        type: 'header',
+        level: 1,
+        content: 'Quick Quiz',
+      },
+      {
+        type: 'mcq',
+        question: 'Which module is used to create an HTTP server in Node.js?',
+        options: ['fs', 'http', 'express', 'path'],
+        correctAnswer: 'B',
+      },
+    ],
   },
   {
     id: 3,
@@ -318,6 +444,54 @@ export const moduleData = [
     learning_path: [204, 205],
     description: 'Build and optimize APIs using GraphQL with real-world examples.',
     last_modify: '2025-06-07',
+    content: [
+      {
+        type: 'header',
+        level: 1,
+        content: 'React Fundamentals',
+      },
+      {
+        type: 'paragraph',
+        content:
+          'React is a JavaScript library for building user interfaces. It allows developers to create reusable UI components and manage application state efficiently using hooks and context.',
+      },
+      {
+        type: 'header',
+        level: 2,
+        content: 'Key Features of React',
+      },
+      {
+        type: 'list',
+        items: [
+          'Component-based architecture',
+          'Virtual DOM',
+          'Unidirectional data flow',
+          'JSX syntax',
+          'Rich ecosystem (e.g., Redux, Router)',
+        ],
+      },
+      {
+        type: 'code',
+        language: 'javascript',
+        code: `import React from 'react';\n\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>;\n}\n\nexport default Greeting;`,
+      },
+      {
+        type: 'header',
+        level: 3,
+        content: 'Test Your Knowledge',
+      },
+      {
+        type: 'mcq',
+        question: 'What does JSX stand for?',
+        options: [
+          'JavaScript XML',
+          'JavaScript Extension',
+          'Java Syntax Extension',
+          'JavaScript and XML',
+        ],
+        correctAnswer: 'D',
+      },
+    ],
   },
   {
     id: 4,
@@ -329,6 +503,7 @@ export const moduleData = [
     learning_path: [206],
     description: 'Introduction to machine learning concepts and algorithms.',
     last_modify: '2025-06-10',
+    content: [],
   },
   {
     id: 5,
@@ -340,6 +515,7 @@ export const moduleData = [
     learning_path: [207],
     description: 'Maintain and upgrade legacy Java applications.',
     last_modify: '2025-05-30',
+    content: [],
   },
   {
     id: 6,
@@ -351,6 +527,7 @@ export const moduleData = [
     learning_path: [201, 202],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
+    content: [],
   },
   {
     id: 7,
@@ -362,6 +539,7 @@ export const moduleData = [
     learning_path: [201, 202],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
+    content: [],
   },
   {
     id: 8,
@@ -373,6 +551,7 @@ export const moduleData = [
     learning_path: [201, 202],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
+    content: [],
   },
 ]
 
@@ -384,11 +563,12 @@ export const learningPathData = [
     last_modify: '2025-06-08',
     description:
       'A comprehensive path to learn data science with Python, covering data analysis and machine learning basics.',
-    step: [1, 4], // Includes "Python for Data Science" and "Machine Learning Basics"
+    step: [1, 2, 3], // Includes "Python for Data Science" and "Machine Learning Basics"
     level: 'Intermediate',
     tag: ['Data Science', 'Python', 'Analytics'],
-    assignee: 'Dr. Alice Thompson',
+    assignee: ['Dr. Alice Thompson'],
     category: 'Backend',
+    status: 1,
   },
   {
     id: 202,
@@ -400,8 +580,9 @@ export const learningPathData = [
     step: [1], // Includes "Python for Data Science"
     level: 'Advanced',
     tag: ['Python', 'Data Processing', 'Big Data'],
-    assignee: 'Prof. Bob Carter',
-    category: 'Backend',
+    assignee: ['Prof. Bob Carter'],
+    category: 'Frontend',
+    status: 1,
   },
   {
     id: 203,
@@ -411,9 +592,10 @@ export const learningPathData = [
     description: 'Introduction to cloud computing platforms and their applications.',
     step: [2], // Includes "Cloud Computing Essentials"
     level: 'Beginner',
-    tag: ['Cloud', 'AWS', 'Azure'],
-    assignee: 'Eng. Sarah Lee',
-    category: 'Backend',
+    tag: ['Cloud', 'JavaScript', 'Azure'],
+    assignee: ['Eng. Sarah Lee', 'John Sey'],
+    category: 'Frontend',
+    status: 1,
   },
   {
     id: 204,
@@ -424,8 +606,9 @@ export const learningPathData = [
     step: [3], // Includes "GraphQL API Development"
     level: 'Advanced',
     tag: ['Web Development', 'GraphQL', 'API'],
-    assignee: 'Dev. John Smith',
+    assignee: ['Dev. John Smith'],
     category: 'Backend',
+    status: 2,
   },
   {
     id: 205,
@@ -437,8 +620,9 @@ export const learningPathData = [
     step: [3], // Includes "GraphQL API Development"
     level: 'Intermediate',
     tag: ['Full-Stack', 'Web Development', 'API'],
-    assignee: 'Dev. Emily Davis',
+    assignee: ['Dev. Emily Davis'],
     category: 'Full-Stack',
+    status: 2,
   },
   {
     id: 206,
@@ -449,8 +633,9 @@ export const learningPathData = [
     step: [4], // Includes "Machine Learning Basics"
     level: 'Beginner',
     tag: ['AI', 'Machine Learning', 'Python'],
-    assignee: 'Dr. Michael Brown',
+    assignee: ['Dr. Michael Brown'],
     category: 'Backend',
+    status: 1,
   },
   {
     id: 207,
@@ -461,162 +646,8 @@ export const learningPathData = [
     step: [5], // Includes "Legacy Java Systems"
     level: 'Intermediate',
     tag: ['Java', 'Legacy Systems', 'Maintenance'],
-    assignee: 'Eng. Laura Wilson',
+    assignee: ['Eng. Laura Wilson'],
     category: 'Backend',
+    status: 2,
   },
 ]
-
-export const modulePreviewData: Record<string, ContentBlock[]> = {
-  python_for_data_science: [
-    {
-      type: 'header',
-      level: 1,
-      content: 'Introduction to Python',
-    },
-    {
-      type: 'paragraph',
-      content:
-        'Python is a high-level, interpreted programming language known for its simplicity and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming.',
-    },
-    {
-      type: 'header',
-      level: 1,
-      content: 'Why Learn Python?',
-    },
-    {
-      type: 'list',
-      items: [
-        'Easy to learn and read',
-        'Used in data science, web development, automation, AI/ML',
-        'Large community and ecosystem',
-        'Cross-platform compatibility',
-      ],
-    },
-    {
-      type: 'code',
-      language: 'python',
-      code: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-    },
-    {
-      type: 'header',
-      level: 1,
-      content: 'Quiz Time!',
-    },
-    {
-      type: 'mcq',
-      question: 'Which of the following is NOT a valid variable name in Python?',
-      options: ['_myVar', '2ndVar', 'my_var', 'MyVar', 'asda'],
-      correctAnswer: 'B',
-    },
-    {
-      type: 'true_false',
-      question: 'Which of the following is NOT a valid variable name in Python?',
-      correctAnswer: 'true',
-    },
-    {
-      type: 'code_question',
-      question: 'Which of the following is NOT a valid variable name in Python?',
-      codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-      correctAnswer: 'hello',
-      language: 'python',
-    },
-    {
-      type: 'mcq',
-      question: 'Which of the following is NOT a valid variable name in Python?',
-      codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-      correctAnswer: 'A',
-      options: ['A', 'B', 'C', 'D'],
-      language: 'python',
-    },
-  ],
-  cloud_computing_essentials: [
-    {
-      type: 'header',
-      level: 1,
-      content: 'Getting Started with Node.js',
-    },
-    {
-      type: 'paragraph',
-      content:
-        'Node.js is an open-source, cross-platform JavaScript runtime environment that executes JavaScript code outside a web browser. It’s commonly used for backend services (APIs, microservices).',
-    },
-    {
-      type: 'header',
-      level: 1,
-      content: 'Core Concepts',
-    },
-    {
-      type: 'list',
-      items: [
-        'Event-driven architecture',
-        'Non-blocking I/O',
-        'NPM package manager',
-        'Single-threaded event loop',
-      ],
-    },
-    {
-      type: 'code',
-      language: 'javascript',
-      code: `const http = require('http');\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello World\\n');\n});\n\nserver.listen(3000, () => {\n  console.log('Server running at http://localhost:3000/');\n});`,
-    },
-    {
-      type: 'header',
-      level: 1,
-      content: 'Quick Quiz',
-    },
-    {
-      type: 'mcq',
-      question: 'Which module is used to create an HTTP server in Node.js?',
-      options: ['fs', 'http', 'express', 'path'],
-      correctAnswer: 'B',
-    },
-  ],
-  graphQL_api_development: [
-    {
-      type: 'header',
-      level: 1,
-      content: 'React Fundamentals',
-    },
-    {
-      type: 'paragraph',
-      content:
-        'React is a JavaScript library for building user interfaces. It allows developers to create reusable UI components and manage application state efficiently using hooks and context.',
-    },
-    {
-      type: 'header',
-      level: 2,
-      content: 'Key Features of React',
-    },
-    {
-      type: 'list',
-      items: [
-        'Component-based architecture',
-        'Virtual DOM',
-        'Unidirectional data flow',
-        'JSX syntax',
-        'Rich ecosystem (e.g., Redux, Router)',
-      ],
-    },
-    {
-      type: 'code',
-      language: 'javascript',
-      code: `import React from 'react';\n\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>;\n}\n\nexport default Greeting;`,
-    },
-    {
-      type: 'header',
-      level: 3,
-      content: 'Test Your Knowledge',
-    },
-    {
-      type: 'mcq',
-      question: 'What does JSX stand for?',
-      options: [
-        'JavaScript XML',
-        'JavaScript Extension',
-        'Java Syntax Extension',
-        'JavaScript and XML',
-      ],
-      correctAnswer: 'D',
-    },
-  ],
-}

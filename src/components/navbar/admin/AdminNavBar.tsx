@@ -154,8 +154,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.pathManagement />}
           text="Path Management"
-          link="/learning-paths"
-          active={isActive('/learning-paths')}
+          link="/learning-path"
+          active={isActive('/learning-path')}
           collapsed={isCollapsed}
         />
         <NavItem

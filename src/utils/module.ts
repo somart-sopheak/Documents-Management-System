@@ -6,7 +6,8 @@ export type ContentType =
   | 'mcq'
   | 'true_false'
   | 'code_question'
-
+  | 'table'
+  
 export interface HeaderBlock {
   type: 'header'
   level: 1 | 2 | 3
@@ -54,6 +55,12 @@ export interface CodeInterpretationBlock {
   correctAnswer: string
 }
 
+export interface TableBlock {
+  type: 'table'
+  headers: string[]
+  rows: string[][]
+}
+
 export type ContentBlock =
   | HeaderBlock
   | ParagraphBlock
@@ -62,3 +69,4 @@ export type ContentBlock =
   | MCQBlock
   | TrueFalseBlock
   | CodeInterpretationBlock
+  | TableBlock
