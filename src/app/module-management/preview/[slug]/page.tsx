@@ -8,9 +8,10 @@ import {
   ListRenderer,
   MCQRenderer,
   ParagraphRenderer,
+  TableRenderer,
   TrueFalseRenderer,
 } from '@/components/ModuleComponent'
-import { modulePreviewData } from '@/data/SampleData'
+import { moduleData } from '@/data/SampleData'
 import { useRouter } from 'next/navigation'
 import { use } from 'react'
 
@@ -31,9 +32,33 @@ const slugToTitle = (slug: string): string => {
 
 export default function PreviewPage({ params }: ModulePreviewPageProps) {
   const { slug } = use(params) // Unwrap params using React.use()
-  const contentBlocks = modulePreviewData[slug] || [] // Fallback to empty array
+
+  // Find module by slug (name -> slug: e.g., "Python for Data Science" -> python_for_data_science)
+  const module = moduleData.find((mod) => mod.name.toLowerCase().replace(/ /g, '_') === slug)
+
   const router = useRouter()
 
+  // If no module found, fallback gracefully
+  if (!module) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center p-6 bg-white rounded shadow max-w-md mx-auto">
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Module Not Found</h2>
+          <p className="text-gray-600">
+            No module was found for the slug: <strong>{slug}</strong>
+          </p>
+          <button
+            onClick={() => router.back()}
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    )
+  }
+  
+  const contentBlocks = module.content || []
   const title = MODULE_TITLES[slug] || slugToTitle(slug)
 
   // Group blocks by H1 headers to create logical sections
@@ -70,7 +95,6 @@ export default function PreviewPage({ params }: ModulePreviewPageProps) {
           {title}
         </h2>
       </section>
-
       {/* Content or No Content UI */}
       <main className="flex-1 flex flex-col px-6 py-8 md:px-12 lg:px-24">
         {sections.length === 0 ? (
@@ -116,6 +140,8 @@ export default function PreviewPage({ params }: ModulePreviewPageProps) {
                         return <TrueFalseRenderer key={idx} block={block} />
                       case 'code_question':
                         return <CodeQuestionRenderer key={idx} block={block} />
+                      case 'table':
+                        return <TableRenderer block={block} />
                       default:
                         return null
                     }

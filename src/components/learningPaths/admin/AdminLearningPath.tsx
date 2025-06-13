@@ -1,0 +1,529 @@
+import FilterComponent from '@/components/Filter'
+import { icon } from '@/components/Icon'
+import NotFoundResult from '@/components/NotFoundResult'
+import { learningPathData } from '@/data/SampleData'
+import { getTagClass } from '@/utils/TagUtils'
+import { useRouter } from 'next/navigation'
+import { useMemo, useRef, useState } from 'react'
+import CreateLearningPathModal from '../CreateLearningPathModal'
+
+type Path = {
+  id: number
+  title: string
+  create_date: string
+  last_modify: string
+  description: string
+  step: number[]
+  level: string
+  tag: string[]
+  assignee: string[]
+  category: string
+  status: number
+}
+
+type FilterConfig = {
+  key: string
+  label: string
+  type: 'dropdown' | 'number'
+  defaultValue?: string | number
+  options?: Array<{ value: string | number; label: string }>
+}
+
+interface Module {
+  id: number
+  title: string
+}
+
+const AdminLearningPath = () => {
+  const [activeTab, setActiveTab] = useState('Published')
+  const [expandedPaths, setExpandedPaths] = useState<number | null>(null)
+  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({})
+  const [isModelOpen, setIsModalOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const router = useRouter()
+  const filterRef = useRef<{
+    resetFilters: () => void
+    resetSingleFilter: (key: string) => void
+  }>(null)
+  const [selectedPath, setSelectedPath] = useState('HTML Beginner Roadmap')
+  const tabs = ['Published', 'Draft', 'Archived']
+  const learningPaths: Path[] = learningPathData
+
+  const statusMap: Record<string, number> = {
+    Published: 1,
+    Draft: 2,
+    Archived: 3,
+  }
+
+  const toggleExpanded = (pathId: number) => {
+    setExpandedPaths((current) => (current === pathId ? null : pathId))
+  }
+
+  const filterConfig: FilterConfig[] = [
+    {
+      key: 'category',
+      label: 'Category',
+      type: 'dropdown',
+      defaultValue: 'All',
+    },
+    {
+      key: 'tag',
+      label: 'Tag',
+      type: 'dropdown',
+      defaultValue: 'All',
+    },
+    {
+      key: 'learningPath',
+      label: 'Learning Path',
+      type: 'dropdown',
+      defaultValue: 'All',
+    },
+    {
+      key: 'createDate',
+      label: 'Create Date',
+      type: 'dropdown',
+      defaultValue: 'Today',
+      options: [
+        { value: 'Today', label: 'Today' },
+        { value: 'Yesterday', label: 'Yesterday' },
+        { value: 'Last Week', label: 'Last Week' },
+        { value: 'Last Month', label: 'Last Month' },
+      ],
+    },
+    {
+      key: 'lastModify',
+      label: 'Last Modify',
+      type: 'dropdown',
+      defaultValue: 'Today',
+      options: [
+        { value: 'Today', label: 'Today' },
+        { value: 'Yesterday', label: 'Yesterday' },
+        { value: 'Last Week', label: 'Last Week' },
+        { value: 'Last Month', label: 'Last Month' },
+      ],
+    },
+  ]
+
+  const filteredLearningPath = useMemo(() => {
+    const currentStatus = statusMap[activeTab]
+
+    return learningPaths.filter((module) => {
+      // Tab-based status filter
+      if (currentStatus !== undefined && module.status !== currentStatus) {
+        return false
+      }
+
+      // Search by name
+      if (searchTerm && !module.title.toLowerCase().includes(searchTerm.toLowerCase())) {
+        return false
+      }
+
+      // Category filter
+      if (activeFilters.category && activeFilters.category !== 'All') {
+        if (module.category.toLowerCase() !== (activeFilters.category as string).toLowerCase()) {
+          return false
+        }
+      }
+
+      // // Learning Path count filter (or change to ID-based filter if needed)
+      // const learningPathFilter = activeFilters.learning_path
+      // if (
+      //   learningPathFilter !== undefined &&
+      //   learningPathFilter !== '' &&
+      //   module.learning_path.length !== Number(learningPathFilter)
+      // ) {
+      //   return false
+      // }
+
+      // Tag filter
+      if (activeFilters.tag && activeFilters.tag !== 'All') {
+        const filterTag = (activeFilters.tag as string).toLowerCase()
+        const moduleTags = module.tag.map((t) => t.toLowerCase())
+        if (!moduleTags.includes(filterTag)) return false
+      }
+
+      // Create Date filter
+      if (activeFilters.create_date && activeFilters.create_date !== 'Today') {
+        const currentDate = new Date()
+        currentDate.setHours(0, 0, 0, 0)
+        const moduleDate = new Date(module.create_date)
+        moduleDate.setHours(0, 0, 0, 0)
+        const diffTime = currentDate.getTime() - moduleDate.getTime()
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+
+        switch (activeFilters.create_date) {
+          case 'Yesterday':
+            if (diffDays !== 1) return false
+            break
+          case 'Last Week':
+            if (diffDays < 2 || diffDays > 7) return false
+            break
+          case 'Last Month':
+            if (diffDays < 2 || diffDays > 30) return false
+            break
+          default:
+            break
+        }
+      }
+
+      // Last Modify filter
+      if (activeFilters.lastModify && activeFilters.lastModify !== 'Today') {
+        const currentDate = new Date()
+        currentDate.setHours(0, 0, 0, 0)
+        const moduleDate = new Date(module.last_modify)
+        moduleDate.setHours(0, 0, 0, 0)
+        const diffTime = currentDate.getTime() - moduleDate.getTime()
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+
+        switch (activeFilters.lastModify) {
+          case 'Yesterday':
+            if (diffDays !== 1) return false
+            break
+          case 'Last Week':
+            if (diffDays < 2 || diffDays > 7) return false
+            break
+          case 'Last Month':
+            if (diffDays < 2 || diffDays > 30) return false
+            break
+          default:
+            break
+        }
+      }
+
+      return true
+    })
+  }, [learningPaths, activeTab, searchTerm, activeFilters])
+
+  const handleApplyFilter = (filters: Record<string, unknown>) => {
+    setActiveFilters(filters)
+  }
+
+  const handleClearAll = () => {
+    setActiveFilters({})
+    if (filterRef.current) {
+      filterRef.current.resetFilters()
+    }
+  }
+
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'Frontend':
+        return 'bg-[#1F77B4]'
+      case 'Backend':
+        return 'bg-[#FF7F0E]'
+      default:
+        return 'bg-gray-300'
+    }
+  }
+
+  return (
+    <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10 overflow-auto custom-scrollbar">
+      <div className="pt-5 bg-gray-100">
+        <h2 className="text-3xl text-black font-bold my-3">Learning Path Management</h2>
+
+        {/* Search Section */}
+        <div className="flex flex-col">
+          <div className="flex flex-row w-full items-center gap-10">
+            <div className="flex flex-row gap-2 flex-1">
+              {/* Search Field */}
+              <div className="flex items-center border border-[#E5E7EB] rounded-lg px-3 py-2 bg-white flex-1">
+                <span className="text-[#ABABAB] mr-2" aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </span>
+                <span className="h-6 border-l mx-2 border-[#ABABAB]" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  placeholder="Type a word for search"
+                  className="outline-none flex-1 bg-transparent placeholder:text-[#ABABAB] text-[#6B7280]"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+
+              {/* Add Filter Button */}
+              <FilterComponent
+                ref={filterRef}
+                title="Filter Document"
+                filterConfig={filterConfig}
+                onApplyFilter={handleApplyFilter}
+                activeFilters={activeFilters}
+                onClearAll={handleClearAll}
+                buttonText={
+                  Object.keys(activeFilters).length > 0
+                    ? `Filter (${Object.keys(activeFilters).length})`
+                    : 'Add Filter'
+                }
+                buttonIcon={icon.filterPlus}
+                buttonClassName={
+                  Object.keys(activeFilters).length > 0 ? 'ring-2 ring-blue-500 bg-blue-50' : ''
+                }
+              />
+            </div>
+            {/* Create Button */}
+            <button
+              className="relative flex items-center justify-center gap-2 overflow-hidden bg-blue-600 px-4 py-2 rounded-md font-medium text-white transition-all duration-300 before:absolute before:inset-0 before:border-0 before:border-white before:duration-100 before:ease-linear hover:bg-white hover:text-blue-600 hover:shadow-md hover:shadow-blue-300 group"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <svg
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Create Module</span>
+            </button>
+            <CreateLearningPathModal
+              isOpen={isModelOpen}
+              onClose={() => setIsModalOpen(false)}
+              onSubmit={handleClearAll}
+            />
+          </div>
+
+          {/* Active Filters Display */}
+          {Object.keys(activeFilters).length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <span className="text-sm text-gray-600 font-medium">Active Filters:</span>
+              {Object.entries(activeFilters).map(([key, value]) => {
+                if (!value || value === 'All') return null
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"
+                  >
+                    <span>
+                      {key === 'category'
+                        ? 'Category'
+                        : key === 'tag'
+                        ? 'Tag'
+                        : key == 'learningPath'
+                        ? 'Learning Path '
+                        : key === 'createDate'
+                        ? 'Create Date'
+                        : key === 'lastModify'
+                        ? 'Last Modify'
+                        : key}
+                      : {String(value)}
+                    </span>
+                    <button
+                      onClick={() => {
+                        const newFilters = { ...activeFilters }
+                        delete newFilters[key]
+                        setActiveFilters(newFilters)
+                        if (filterRef.current) {
+                          filterRef.current.resetSingleFilter(key)
+                        }
+                      }}
+                      className="ml-1 text-blue-600 hover:text-blue-800"
+                      title={`Remove ${key} filter`}
+                    >
+                      {<icon.closeSign />}
+                    </button>
+                  </div>
+                )
+              })}
+              <button
+                onClick={handleClearAll}
+                className="text-red-600 hover:text-red-800 text-sm font-medium ml-2"
+              >
+                Clear All
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-5 mt-3">
+            {/* Tabs for Status */}
+            <div className="flex flex-row gap-2 bg-[#e5e6e7] p-1 rounded-lg text-sm">
+              {tabs.map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-4 py-1.5 rounded-md transition-all duration-200 capitalize ${
+                    activeTab === tab
+                      ? 'bg-white text-black shadow-sm'
+                      : 'text-gray-700 hover:bg-white hover:shadow-sm'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Category Legend */}
+            <div className="flex flex-row items-center gap-3 text-xs text-gray-600">
+              <div className="flex items-center gap-1">
+                <span className="bg-[#1F77B4] w-3 h-3 rounded inline-block"></span>
+                <span>Frontend</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="bg-[#FF7F0E] w-3 h-3 rounded inline-block"></span>
+                <span>Backend</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Learning Path List */}
+      <div className="space-y-2 mt-4">
+        {filteredLearningPath.length > 0 ? (
+          filteredLearningPath.map((path) => (
+            <div
+              key={path.id}
+              className="flex bg-white border border-gray-200 flex-col rounded-lg overflow-hidden custom-Scrollbar"
+            >
+              <div className="flex flex-row">
+                {/* Category Badge - Left Side */}
+                <div className={`w-2 ${getCategoryColor(path.category)}`}></div>
+                <div
+                  className="flex items-center w-full justify-between p-4 cursor-pointer hover:bg-gray-50"
+                  onClick={() => {
+                    toggleExpanded(path.id)
+                    setSelectedPath(path.title)
+                  }}
+                >
+                  <h3 className="text-lg font-medium text-gray-900">{path.title}</h3>
+                  <icon.chevronDown
+                    className={`w-5 h-5 text-gray-400 transform transition-transform ${
+                      expandedPaths === path.id ? 'rotate-180' : ''
+                    }`}
+                  />
+                </div>
+              </div>
+              {/* Expanded Content */}
+              {expandedPaths === path.id && (
+                <div className="flex flex-row">
+                  <div className={`w-2 ${getCategoryColor(path.category)}`}></div>
+                  <div className="border-t border-gray-200 px-6 py-3 bg-gray-50 w-full">
+                    <div className="mb-2">
+                      <p className="text-gray-700 mb-5">{path.description}</p>
+
+                      {/* Path Details */}
+                      <div className="flex flex-row items-center gap-4 text-sm text-gray-600 mb-4">
+                        <div>
+                          <span className="font-semibold text-gray-800">ID: </span>
+                          {path.id}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Created: </span>
+                          {new Date(path.create_date).toLocaleDateString()}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Last Modify: </span>
+                          {new Date(path.last_modify).toLocaleDateString()}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Step: </span> {path.step}
+                        </div>
+                        <div className="w-2 h-2 rounded-3xl bg-gray-500"></div>
+                        <div>
+                          <span className="font-semibold text-gray-800">Level: </span> {path.level}
+                        </div>
+                      </div>
+                      {/* Assignees */}
+                      <div className="mb-4">
+                        <span className="font-medium text-sm text-gray-600 mr-2">Assignee:</span>
+                        {path.assignee.map((assignee, index) => (
+                          <span
+                            key={index}
+                            className="inline-block bg-gray-100 text-gray-700 px-2 py-1 rounded-md border border-gray text-xs mr-2"
+                          >
+                            {assignee}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Action and Tag section */}
+                      <div className="flex flex-row justify-between">
+                        {/* Tags */}
+                        <div>
+                          <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2">
+                            {path.tag.map((tag, index) => {
+                              const tagClass = getTagClass(tag)
+                              return (
+                                <li key={index}>
+                                  <span
+                                    className={`${tagClass} border-2 rounded-2xl text-sm px-2.5 py-1`}
+                                  >
+                                    {tag}
+                                  </span>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                        {/* Action Buttons */}
+                        <div className="flex items-center gap-3">
+                          {/* <button
+                            className="bg-[#edecec] text-black px-4 py-2 rounded-lg"
+                            onClick={() => {
+                              if (!path.title) {
+                                alert('Please enter a module title first.')
+                                return
+                              }
+                              router.push(
+                                `/learning-path/preview/${encodeURIComponent(
+                                  path.title.toLowerCase().replace(/\s+/g, '_')
+                                )}`
+                              )
+                            }}
+                          >
+                            Preview
+                          </button> */}
+                          <button
+                            className="bg-[#edecec] text-black px-4 py-2 rounded-lg"
+                            onClick={() => {
+                              const encodedTitle = encodeURIComponent(
+                                path.title.toLowerCase().replace(/\s+/g, '_')
+                              )
+                              const stepParam = path.step.join(',')
+                              router.push(
+                                `/learning-path/preview/${encodedTitle}?id=${path.id}&step=${stepParam}`
+                              )
+                            }}
+                          >
+                            Preview
+                          </button>
+                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            Edit
+                          </button>
+                          <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                            Delete
+                          </button>
+                          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            <icon.userManagement className="w-4 h-4" />
+                            Assign Users
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))
+        ) : (
+          <NotFoundResult text="No learning paths found!" />
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default AdminLearningPath

@@ -1,46 +1,46 @@
-import { icon } from '@/components/Icon';
-import NavItem from '@/components/NavItem';
-import { useAuth } from '@/context/AuthContext';
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import styles from './UserNavBar.module.css';
+import { icon } from '@/components/Icon'
+import NavItem from '@/components/NavItem'
+import { useAuth } from '@/context/AuthContext'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import styles from './UserNavBar.module.css'
 
 type HeaderProps = {
-  logout: () => void;
-};
+  logout: () => void
+}
 
 const AdminNavBar = ({ logout }: HeaderProps) => {
-  const pathname = usePathname();
-  const { user } = useAuth();
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const profileRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname()
+  const { user } = useAuth()
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const profileRef = useRef<HTMLDivElement>(null)
 
   // Helper function to check active state
   const isActive = (path: string, exact = false) => {
-    return exact ? pathname === path : pathname.startsWith(path);
-  };
+    return exact ? pathname === path : pathname.startsWith(path)
+  }
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
-        setIsProfileOpen(false);
+        setIsProfileOpen(false)
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
-  const toggleProfileDropdown = () => setIsProfileOpen(!isProfileOpen);
+  const toggleProfileDropdown = () => setIsProfileOpen(!isProfileOpen)
 
   const handleLogout = () => {
-    logout();
-    setIsProfileOpen(false);
-  };
+    logout()
+    setIsProfileOpen(false)
+  }
 
   return (
     <nav className="fixed left-0 top-0 h-full w-80 bg-[#062D74] text-white shadow-lg flex flex-col">
@@ -48,7 +48,7 @@ const AdminNavBar = ({ logout }: HeaderProps) => {
       <div className="flex items-center flex-shrink-0 mx-5 my-5">
         <Link href="/dashboard" className="flex items-center gap-2 sm:gap-3">
           <Image
-            src="/images/logo.png"
+            src="/img/logo.png"
             alt="Company Logo"
             width={64}
             height={64}
@@ -56,7 +56,7 @@ const AdminNavBar = ({ logout }: HeaderProps) => {
             priority
           />
           <Image
-            src="/images/text-logo.png"
+            src="/img/text-logo.png"
             alt="Company Name"
             width={200}
             height={50}
@@ -99,8 +99,8 @@ const AdminNavBar = ({ logout }: HeaderProps) => {
         <NavItem
           icon=<icon.faqManagement />
           text="FAQ"
-          link="/admin/faq"
-          active={isActive('/admin/faq')}
+          link="/user/faq"
+          active={isActive('/user/faq')}
         />
         <NavItem
           icon=<icon.bookmark />
@@ -158,7 +158,7 @@ const AdminNavBar = ({ logout }: HeaderProps) => {
                 aria-labelledby="user-menu"
               >
                 <Link
-                  href="/profile"
+                  href="/user/profile"
                   className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   role="menuitem"
                   onClick={() => setIsProfileOpen(false)}
@@ -186,7 +186,7 @@ const AdminNavBar = ({ logout }: HeaderProps) => {
         )}
       </div>
     </nav>
-  );
-};
+  )
+}
 
-export default AdminNavBar;
+export default AdminNavBar

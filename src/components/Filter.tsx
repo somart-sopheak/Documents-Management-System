@@ -375,63 +375,63 @@
 // export default FilterComponent;
 
 // Filter.tsx
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { icon } from './Icon';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { icon } from './Icon'
 
 // Type Definitions
 interface FilterOption {
-  value: string | number;
-  label: string;
+  value: string | number
+  label: string
 }
 
 interface FilterConfig {
-  key: string;
-  label: string;
-  type: 'dropdown' | 'number';
-  options?: FilterOption[];
-  defaultValue?: string | number;
+  key: string
+  label: string
+  type: 'dropdown' | 'number'
+  options?: FilterOption[]
+  defaultValue?: string | number
 }
 
 interface FilterProps {
-  title?: string;
-  onApplyFilter?: (filters: Record<string, unknown>) => void;
-  onClearAll?: () => void;
-  filterConfig?: FilterConfig[];
-  buttonText?: string;
-  buttonIcon?: React.ComponentType<{ className?: string }>;
-  buttonClassName?: string;
-  renderTrigger?: (openFilter: () => void) => React.ReactNode;
-  modalTitle?: string;
-  activeFilters?: Record<string, unknown>;
+  title?: string
+  onApplyFilter?: (filters: Record<string, unknown>) => void
+  onClearAll?: () => void
+  filterConfig?: FilterConfig[]
+  buttonText?: string
+  buttonIcon?: React.ComponentType<{ className?: string }>
+  buttonClassName?: string
+  renderTrigger?: (openFilter: () => void) => React.ReactNode
+  modalTitle?: string
+  activeFilters?: Record<string, unknown>
 }
 
 interface FilterHandle {
-  resetFilters: () => void;
-  resetSingleFilter: (key: string) => void;
+  resetFilters: () => void
+  resetSingleFilter: (key: string) => void
 }
 
 interface DropdownMenuProps {
-  isOpen: boolean;
-  options: FilterOption[];
-  selectedValue: string | number;
-  onChange: (value: string | number) => void;
-  anchorRef: React.RefObject<HTMLDivElement>;
+  isOpen: boolean
+  options: FilterOption[]
+  selectedValue: string | number
+  onChange: (value: string | number) => void
+  anchorRef: React.RefObject<HTMLDivElement>
 }
 
 interface NumberFilterProps {
-  keyName: string;
-  label: string;
-  defaultValue?: number;
-  filters: Record<string, unknown>;
-  setFilters: React.Dispatch<React.SetStateAction<Record<string, unknown>>>;
+  keyName: string
+  label: string
+  defaultValue?: number
+  filters: Record<string, unknown>
+  setFilters: React.Dispatch<React.SetStateAction<Record<string, unknown>>>
 }
 
 interface FilterDropdownProps {
-  label: string;
-  options: FilterOption[];
-  selectedValue: string | number;
-  onChange: (value: string | number) => void;
+  label: string
+  options: FilterOption[]
+  selectedValue: string | number
+  onChange: (value: string | number) => void
 }
 
 // Main Component
@@ -451,85 +451,85 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
     },
     ref
   ) => {
-    const [filters, setFilters] = useState<Record<string, unknown>>(activeFilters);
-    const [isOpen, setIsOpen] = useState(false);
+    const [filters, setFilters] = useState<Record<string, unknown>>(activeFilters)
+    const [isOpen, setIsOpen] = useState(false)
 
     // Sync filters with activeFilters when modal opens
     useEffect(() => {
       if (isOpen) {
-        setFilters(activeFilters);
+        setFilters(activeFilters)
       }
-    }, [isOpen, activeFilters]);
+    }, [isOpen, activeFilters])
 
     // Expose methods to the parent via ref
     useImperativeHandle(ref, () => ({
       resetFilters: () => {
-        setFilters({});
+        setFilters({})
       },
       resetSingleFilter: (key: string) => {
         setFilters((prev) => {
-          const newFilters = { ...prev };
-          delete newFilters[key];
-          return newFilters;
-        });
+          const newFilters = { ...prev }
+          delete newFilters[key]
+          return newFilters
+        })
       },
-    }));
+    }))
 
     // Close modal on Escape key
     useEffect(() => {
       const handleEscape = (event: KeyboardEvent) => {
         if (event.key === 'Escape' && isOpen) {
-          setIsOpen(false);
+          setIsOpen(false)
         }
-      };
+      }
 
-      document.addEventListener('keydown', handleEscape);
-      return () => document.removeEventListener('keydown', handleEscape);
-    }, [isOpen]);
+      document.addEventListener('keydown', handleEscape)
+      return () => document.removeEventListener('keydown', handleEscape)
+    }, [isOpen])
 
     // Prevent body scroll when modal is open
     useEffect(() => {
       if (isOpen) {
-        document.body.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden'
       } else {
-        document.body.style.overflow = 'unset';
+        document.body.style.overflow = 'unset'
       }
 
       return () => {
-        document.body.style.overflow = 'unset';
-      };
-    }, [isOpen]);
+        document.body.style.overflow = 'unset'
+      }
+    }, [isOpen])
 
     const handleDropdownChange = (filterKey: string, value: string | number) => {
       setFilters((prev) => ({
         ...prev,
         [filterKey]: value,
-      }));
-    };
+      }))
+    }
 
     const handleSearch = () => {
-      onApplyFilter?.(filters);
-      setIsOpen(false);
-    };
+      onApplyFilter?.(filters)
+      setIsOpen(false)
+    }
 
     const handleClear = () => {
-      setFilters({});
-      onClearAll?.();
-    };
+      setFilters({})
+      onClearAll?.()
+    }
 
     const openFilter = () => {
-      setIsOpen(true);
-    };
+      setIsOpen(true)
+    }
 
     const closeFilter = () => {
-      setIsOpen(false);
-    };
+      setIsOpen(false)
+    }
 
     const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
       if (e.target === e.currentTarget) {
-        closeFilter();
+        closeFilter()
       }
-    };
+    }
 
     const NumberFilter: React.FC<NumberFilterProps> = ({
       keyName,
@@ -538,26 +538,26 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
       filters,
       setFilters,
     }) => {
-      const inputRef = useRef<HTMLInputElement>(null);
-      const [localValue, setLocalValue] = useState('');
-      const [isFocused, setIsFocused] = useState(false);
+      const inputRef = useRef<HTMLInputElement>(null)
+      const [localValue, setLocalValue] = useState('')
+      const [isFocused, setIsFocused] = useState(false)
 
       useEffect(() => {
         if (!isFocused) {
-          const filterValue = filters[keyName] ?? defaultValue;
-          setLocalValue(filterValue === undefined ? '' : filterValue.toString());
+          const filterValue = filters[keyName] ?? defaultValue
+          setLocalValue(filterValue === undefined ? '' : filterValue.toString())
         }
-      }, [filters, keyName, defaultValue, isFocused]);
+      }, [filters, keyName, defaultValue, isFocused])
 
       const handleNumberChange = (value: string | number) => {
-        const parsedValue = value === '' ? '' : parseInt(value as string, 10);
+        const parsedValue = value === '' ? '' : parseInt(value as string, 10)
         if (value === '' || !isNaN(parsedValue as number)) {
           setFilters((prev) => ({
             ...prev,
             [keyName]: parsedValue,
-          }));
+          }))
         }
-      };
+      }
 
       return (
         <div className="flex items-center justify-between mb-2 border-[#E5E7EB] border pl-5 pr-3 py-2 rounded-lg">
@@ -570,27 +570,27 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
               type="number"
               value={localValue}
               onChange={(e) => {
-                const value = e.target.value;
+                const value = e.target.value
                 if (/^\d*$/.test(value)) {
-                  setLocalValue(value);
+                  setLocalValue(value)
                 }
               }}
               onFocus={() => {
-                setIsFocused(true);
-                inputRef.current?.select();
+                setIsFocused(true)
+                inputRef.current?.select()
               }}
               onBlur={() => {
-                setIsFocused(false);
-                const parsed = parseInt(localValue, 10);
-                const finalValue = isNaN(parsed) ? defaultValue : parsed;
-                handleNumberChange(finalValue === undefined ? '' : finalValue);
+                setIsFocused(false)
+                const parsed = parseInt(localValue, 10)
+                const finalValue = isNaN(parsed) ? defaultValue : parsed
+                handleNumberChange(finalValue === undefined ? '' : finalValue)
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
-                  const parsed = parseInt(localValue, 10);
-                  const finalValue = isNaN(parsed) ? defaultValue : parsed;
-                  handleNumberChange(finalValue === undefined ? '' : finalValue);
-                  inputRef.current?.blur();
+                  const parsed = parseInt(localValue, 10)
+                  const finalValue = isNaN(parsed) ? defaultValue : parsed
+                  handleNumberChange(finalValue === undefined ? '' : finalValue)
+                  inputRef.current?.blur()
                 }
               }}
               className="w-16 text-center border border-gray-300 rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -601,11 +601,11 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
               <button
                 type="button"
                 onClick={() => {
-                  const current = parseInt(localValue, 10) || 0;
-                  const newValue = current + 1;
-                  setLocalValue(newValue.toString());
-                  handleNumberChange(newValue);
-                  inputRef.current?.focus();
+                  const current = parseInt(localValue, 10) || 0
+                  const newValue = current + 1
+                  setLocalValue(newValue.toString())
+                  handleNumberChange(newValue)
+                  inputRef.current?.focus()
                 }}
                 className="p-0.5 hover:bg-gray-100 rounded"
               >
@@ -614,11 +614,11 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
               <button
                 type="button"
                 onClick={() => {
-                  const current = parseInt(localValue, 10) || 0;
-                  const newValue = Math.max(0, current - 1);
-                  setLocalValue(newValue.toString());
-                  handleNumberChange(newValue);
-                  inputRef.current?.focus();
+                  const current = parseInt(localValue, 10) || 0
+                  const newValue = Math.max(0, current - 1)
+                  setLocalValue(newValue.toString())
+                  handleNumberChange(newValue)
+                  inputRef.current?.focus()
                 }}
                 className="p-0.5 hover:bg-gray-100 rounded"
               >
@@ -627,8 +627,8 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
             </div>
           </div>
         </div>
-      );
-    };
+      )
+    }
 
     const DropdownMenu: React.FC<DropdownMenuProps> = ({
       isOpen,
@@ -637,9 +637,9 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
       onChange,
       anchorRef,
     }) => {
-      if (!isOpen || !anchorRef.current) return null;
+      if (!isOpen || !anchorRef.current) return null
 
-      const rect = anchorRef.current.getBoundingClientRect();
+      const rect = anchorRef.current.getBoundingClientRect()
 
       return createPortal(
         <div
@@ -659,7 +659,7 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
                     option.value === selectedValue ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                   onClick={() => {
-                    onChange(option.value);
+                    onChange(option.value)
                   }}
                 >
                   {option.label}
@@ -669,8 +669,8 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
           </ul>
         </div>,
         document.body
-      );
-    };
+      )
+    }
 
     const FilterDropdown: React.FC<FilterDropdownProps> = ({
       label,
@@ -678,8 +678,8 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
       selectedValue,
       onChange,
     }) => {
-      const [isOpen, setIsOpen] = useState(false);
-      const buttonRef = useRef<HTMLDivElement>(null) as React.RefObject<HTMLDivElement>;
+      const [isOpen, setIsOpen] = useState(false)
+      const buttonRef = useRef<HTMLDivElement>(null) as React.RefObject<HTMLDivElement>
 
       return (
         <div className="relative inline-block text-left w-full" ref={buttonRef}>
@@ -702,12 +702,12 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
             anchorRef={buttonRef}
           />
         </div>
-      );
-    };
+      )
+    }
 
     const renderFilter = (config: FilterConfig) => {
-      const { key, label, type, options = [], defaultValue } = config;
-      const currentValue = filters[key] ?? defaultValue;
+      const { key, label, type, options = [], defaultValue } = config
+      const currentValue = filters[key] ?? defaultValue
 
       switch (type) {
         case 'dropdown':
@@ -730,14 +730,14 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
                     typeof currentValue === 'string' || typeof currentValue === 'number'
                       ? currentValue
                       : typeof defaultValue === 'string' || typeof defaultValue === 'number'
-                        ? defaultValue
-                        : ''
+                      ? defaultValue
+                      : ''
                   }
                   onChange={(value) => handleDropdownChange(key, value)}
                 />
               </div>
             </div>
-          );
+          )
         case 'number':
           return (
             <NumberFilter
@@ -748,11 +748,11 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
               filters={filters}
               setFilters={setFilters}
             />
-          );
+          )
         default:
-          return null;
+          return null
       }
-    };
+    }
 
     const DefaultButton = () => (
       <button
@@ -764,7 +764,7 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
         <ButtonIcon className="w-4 h-4" />
         <p className="text-sm font-medium">{buttonText}</p>
       </button>
-    );
+    )
 
     return (
       <>
@@ -817,10 +817,10 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
           </div>
         )}
       </>
-    );
+    )
   }
-);
+)
 
-FilterComponent.displayName = 'FilterComponent';
+FilterComponent.displayName = 'FilterComponent'
 
-export default FilterComponent;
+export default FilterComponent

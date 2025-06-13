@@ -1,9 +1,8 @@
-// components/dashboard/AdminDashboard.tsx
-'use client';
+'use client'
 
-import { icon } from '@/components/Icon';
-import { ReactNode } from 'react';
-import ChartComponent from '../../ChartComponent';
+import { icon } from '@/components/Icon'
+import { ReactNode } from 'react'
+import ChartComponent from '../../ChartComponent'
 
 const UserEngagement = () => {
   const myData = {
@@ -22,10 +21,10 @@ const UserEngagement = () => {
         },
       },
     ],
-  };
+  }
 
-  return <ChartComponent title="User Engagement" type="bar" data={myData} yAxisStepSize={20} />;
-};
+  return <ChartComponent title="User Engagement" type="bar" data={myData} yAxisStepSize={20} />
+}
 
 const CompletedCourseRate = () => {
   const myData = {
@@ -38,12 +37,12 @@ const CompletedCourseRate = () => {
         borderWidth: 1,
       },
     ],
-  };
+  }
 
   return (
     <ChartComponent title="Completed Course Rate" type="line" data={myData} yAxisStepSize={20} />
-  );
-};
+  )
+}
 
 function AdminDashboard() {
   return (
@@ -108,15 +107,15 @@ function AdminDashboard() {
         <CompletedCourseRate />
       </div>
     </div>
-  );
+  )
 }
 
 type StatCardProps = {
-  title: string;
-  subtitle?: string; // Optional subtitle
-  value: string;
-  color: string; // e.g., "bg-blue-50 text-blue-500"
-};
+  title: string
+  subtitle?: string // Optional subtitle
+  value: string
+  color: string // e.g., "bg-blue-50 text-blue-500"
+}
 
 export function StatCard({ title, subtitle, value, color }: StatCardProps) {
   return (
@@ -133,16 +132,17 @@ export function StatCard({ title, subtitle, value, color }: StatCardProps) {
         </div>
       </div>
     </div>
-  );
+  )
 }
+
 type ActionCardProps = {
-  title: string;
-  createAction: ReactNode;
-  onClick: () => void;
-  viewAction: ReactNode;
-  viewLink: string;
-  labelIcon: ReactNode;
-};
+  title: string
+  createAction: ReactNode
+  onClick: () => void
+  viewAction: ReactNode
+  viewLink: string
+  labelIcon: ReactNode
+}
 
 export function ActionCard({
   title,
@@ -180,7 +180,7 @@ export function ActionCard({
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default AdminDashboard;
+export default AdminDashboard

@@ -25,12 +25,17 @@ export const CustomDropdown = ({
       <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
       <button
         type="button"
-        className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800 text-left flex justify-between items-center"
-        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-left flex justify-between items-center ${
+          !selectedValue ? 'text-gray-400' : 'text-black'
+        }`}
+        onClick={() => {
+          console.log('Toggling isOpen:', !isOpen)
+          setIsOpen(!isOpen)
+        }}
       >
         {selectedValue
           ? selectedValue.charAt(0).toUpperCase() + selectedValue.slice(1)
-          : `Choose ${label}`}
+          : `Choose ${label || 'option'}`}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className={`h-5 w-5 transition-transform ${isOpen ? 'rotate-180' : ''}`}

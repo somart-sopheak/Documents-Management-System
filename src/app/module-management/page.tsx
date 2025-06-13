@@ -46,7 +46,11 @@ export default function ModuleManagementPage() {
           <AdminNavBar logout={logout} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
         </div>
         {/* Main Content Area fills available space */}
-        <div className={`flex-1 overflow-auto ${isCollapsed ? 'pl-20' : 'pl-[315px]'}`}>
+        <div
+          className={`flex-1 overflow-auto custom-scrollbar ${
+            isCollapsed ? 'pl-20' : 'pl-[315px]'
+          }`}
+        >
           <div>
             <AdminModuleManagement />
           </div>
