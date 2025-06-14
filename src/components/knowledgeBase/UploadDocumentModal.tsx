@@ -7,6 +7,8 @@ import { availableTags } from '@/data/SampleData'
 import { getTagClass } from '@/utils/TagUtils'
 import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
+import { CustomDropdown } from '../CustomDropdown'
+import InputField from '../InputField'
 
 type ModalProps = {
   isOpen: boolean
@@ -15,7 +17,7 @@ type ModalProps = {
   onUpload: (document: {
     name: string
     category: string
-    status: 'active' | 'inactive'
+    status: string
     tags: string[]
     file: File | null
     description: string
@@ -25,7 +27,7 @@ type ModalProps = {
 export default function UploadDocumentModal({ isOpen, onClose, title, onUpload }: ModalProps) {
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
-  const [status, setStatus] = useState<'active' | 'inactive'>('active')
+  const [status, setStatus] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [description, setDescription] = useState('')
@@ -74,68 +76,33 @@ export default function UploadDocumentModal({ isOpen, onClose, title, onUpload }
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Document Name */}
-          <div>
-            <label htmlFor="document-name" className="block text-sm font-medium text-gray-700 mb-1">
-              Document Name
-            </label>
-            <input
-              type="text"
-              id="document-name"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
+          <InputField
+            label="Document Name"
+            type="text"
+            name="document_name"
+            placeholder="Enter document name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
 
           {/* Category and Status */}
           <div className="grid grid-cols-2 gap-4">
             {/* Category Dropdown */}
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-                Category
-              </label>
-              <select
-                id="category"
-                className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800
-                `}
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <option value="frontend" className="text-gray-800">
-                  Frontend
-                </option>
-                <option value="backend" className="text-gray-800">
-                  Backend
-                </option>
-                <option value="mobile" className="text-gray-800">
-                  Mobile
-                </option>
-                <option value="devops" className="text-gray-800">
-                  DevOps
-                </option>
-              </select>
-            </div>
+            <CustomDropdown
+              label="Category"
+              options={['Frontend', 'Backend', 'Other']}
+              selectedValue={category}
+              onChange={(value) => setCategory(value)}
+            />
 
             {/* Status Dropdown */}
-            <div>
-              <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-1">
-                Status
-              </label>
-              <select
-                id="status"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as 'active' | 'inactive')}
-              >
-                <option value="active" className="text-gray-800">
-                  Active
-                </option>
-                <option value="inactive" className="text-gray-800">
-                  Inactive
-                </option>
-              </select>
-            </div>
+            <CustomDropdown
+              label="Status"
+              options={['Active', 'Inactive']}
+              selectedValue={status}
+              onChange={(value) => setCategory(value)} // Changed from e.target.value to value
+            />
           </div>
 
           {/* Tags Dropdown */}
@@ -145,7 +112,7 @@ export default function UploadDocumentModal({ isOpen, onClose, title, onUpload }
               <button
                 type="button"
                 className={`w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm text-left focus:outline-none focus:ring-blue-500 focus:border-blue-500 flex justify-between items-center ${
-                  tags.length > 0 ? 'text-gray-800' : 'text-[#c4c8cf]'
+                  tags.length > 0 ? 'text-gray-800' : 'text-gray-400'
                 }`}
                 onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
               >
@@ -290,7 +257,7 @@ export default function UploadDocumentModal({ isOpen, onClose, title, onUpload }
             <textarea
               id="description"
               rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800 placeholder:text-[#c4c8cf]"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800 placeholder:text-gray-400"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Enter description for the document..."

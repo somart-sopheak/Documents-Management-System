@@ -1,6 +1,5 @@
 import LearningPaths from '@/components/learningPaths/user'
 
-
 export default function Page() {
   const learningPaths = [
     {
