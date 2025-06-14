@@ -182,8 +182,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.faqManagement />}
           text="FAQ Management"
-          link="/faq"
-          active={isActive('/faq')}
+          link="/admin/faq"
+          active={isActive('/admin/faq')}
           collapsed={isCollapsed}
         />
         <div className="my-2 border-t border-blue-600"></div>
