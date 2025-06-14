@@ -1,0 +1,30 @@
+name: Deploy Frontend to VPS
+
+on:
+  push:
+    branches: [dev_branch]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up SSH
+      run: |
+        mkdir -p ~/.ssh
+        echo "${{ secrets.ORG_DEPLOY_KEY }}" > ~/.ssh/id_rsa
+        chmod 600 ~/.ssh/id_rsa
+        ssh-keyscan -H ${{ secrets.ORG_VPS_HOST }} >> ~/.ssh/known_hosts
+
+    - name: Deploy Frontend to VPS
+      run: |
+        ssh ${{ secrets.ORG_VPS_USER }}@${{ secrets.ORG_VPS_HOST }} << 'EOF'
+          cd /srv/devapps/techboard/frontend
+          git pull origin dev_branch
+          npm install
+          npm run build
+          pm2 restart frontend || pm2 start npm --name frontend -- run start
+        EOF
