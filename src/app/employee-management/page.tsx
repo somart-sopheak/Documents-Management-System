@@ -24,34 +24,36 @@ export default function EmployeeManagementPage() {
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">Loading...</div>
     )
   }
-  const isAdmin = user && user.role === UserRole.ADMIN
 
-  if (!isAdmin) {
-    // If not admin, redirect or show a message
-    return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Access Denied</h2>
-          <p>You do not have permission to view this page.</p>
-        </div>
-      </div>
-    )
+  const renderContent = () => {
+    if (!user) return null
+
+    switch (user.role) {
+      case UserRole.ADMIN:
+        return (
+          <>
+            <AdminNavBar
+              logout={logout}
+              isCollapsed={isCollapsed}
+              setIsCollapsed={setIsCollapsed}
+            />
+            <div
+              className={`flex-1 ${
+                isCollapsed ? 'pl-20' : 'pl-[315px]'
+              } overflow-hidden custom-scrollbar`}
+            >
+              <AdminEmployeeManagement />
+            </div>
+          </>
+        )
+      default:
+        return null // Fallback for unexpected roles
+    }
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] flex flex-col">
-      <div className="flex flex-1">
-        {/* Sidebar on the left */}
-        <div className="flex-shrink-0">
-          <AdminNavBar logout={logout} isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
-        </div>
-        {/* Main Content Area fills available space */}
-        <div className={`flex-1 overflow-auto ${isCollapsed ? 'pl-20' : 'pl-[315px]'}`}>
-          <div>
-            <AdminEmployeeManagement />
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#f3f4f6] flex flex-col overflow-hidden">
+      <div className="flex flex-1">{renderContent()}</div>
     </div>
   )
 }

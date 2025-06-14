@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom'
 import { CustomDropdown } from '../CustomDropdown'
 import { icon } from '../Icon'
 import ModuleSelectionModal from './ModuleSelectModal'
+import { ContentBlock } from '@/utils/module'
 
 type Module = {
   id: number
@@ -26,6 +27,7 @@ type Module = {
   learning_path: number[]
   description: string
   last_modify: string
+  content: ContentBlock[]
 }
 
 type Path = {
@@ -87,13 +89,13 @@ export default function CreateLearningPathModal({ isOpen, onClose, onSubmit, pat
   const [isModuleModalOpen, setIsModuleModalOpen] = useState(false)
 
   // Drag & Drop
-  const [selectedModules, setSelectedModules] = useState<Module[]>(
-    path?.step
-      ? path.step
-          .map((id) => moduleData.find((mod) => mod.id === id))
-          .filter((mod): mod is Module => Boolean(mod))
-      : []
-  )
+  const [selectedModules, setSelectedModules] = useState<Module[]>(() => {
+    if (!path?.step) return []
+
+    return path.step
+      .map((id) => moduleData.find((mod) => mod.id === id))
+      .filter((mod): mod is Module => Boolean(mod))
+  })
 
   const toggleTag = (tag: string) => {
     if (tags.includes(tag)) {

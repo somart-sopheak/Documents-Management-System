@@ -1,6 +1,7 @@
 // components/ModuleSelectionModal.tsx
 'use client'
 
+import { ContentBlock } from '@/utils/module'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -14,6 +15,7 @@ type Module = {
   learning_path: number[]
   description: string
   last_modify: string
+  content: ContentBlock[]
 }
 
 type ModuleSelectionModalProps = {
@@ -54,7 +56,10 @@ export default function ModuleSelectionModal({
   if (!isOpen) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 modalBackgroundColor" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 modalBackgroundColor"
+      onClick={onClose}
+    >
       <div
         className="bg-white rounded-lg shadow-lg w-[800px] p-6 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}

@@ -1,21 +1,33 @@
-type BaseQuestion = {
+// type BaseQuestion = {
+//   id: string
+//   question: string
+//   codeSnippet?: string
+// }
+
+export interface MCQQuestion {
   id: string
   question: string
   codeSnippet?: string
-}
-
-export interface MCQQuestion extends BaseQuestion {
+  language?: string
   type: 'mcq'
   options: string[]
   correctAnswer: string
 }
 
-export interface TrueFalseQuestion extends BaseQuestion {
+export interface TrueFalseQuestion {
+  id: string
+  question: string
+  codeSnippet?: string
+  language?: string
   type: 'true-false'
   correctAnswer: 'true' | 'false'
 }
 
-export interface CodeInterpretationQuestion extends BaseQuestion {
+export interface CodeInterpretationQuestion {
+  id: string
+  question: string
+  codeSnippet: string
+  language: string
   type: 'code'
   correctAnswer: string
 }

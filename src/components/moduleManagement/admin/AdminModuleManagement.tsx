@@ -5,7 +5,6 @@ import { learningPathData, moduleData } from '@/data/SampleData'
 import { getTagClass } from '@/utils/TagUtils'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import CreateModuleModal from '../CreateModuleModal'
 
 type Module = {
   id: number
@@ -38,6 +37,8 @@ const AdminModuleManagement = () => {
   }>(null)
   const [expandedModules, setExpandedModules] = useState<number | null>(null)
   const [selectedModules, setSelectedModules] = useState('')
+
+  const [selectedModule, setSelectedModule] = useState<Module | null>(null)
   const router = useRouter()
 
   const modules: Module[] = moduleData
@@ -351,12 +352,6 @@ const AdminModuleManagement = () => {
               </svg>
               <span>Create Module</span>
             </button>
-            <CreateModuleModal
-              isOpen={isModelOpen}
-              onClose={() => setIsModalOpen(false)}
-              onSubmit={handleClearAll}
-              titleModal="Create Module"
-            />
           </div>
 
           {/* Active Filters Display */}
@@ -437,6 +432,10 @@ const AdminModuleManagement = () => {
               <div className="flex items-center gap-1">
                 <span className="bg-[#FF7F0E] w-3 h-3 rounded inline-block"></span>
                 <span>Backend</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="bg-[#9e9e9e] w-3 h-3 rounded inline-block"></span>
+                <span>Other</span>
               </div>
             </div>
           </div>
@@ -556,7 +555,7 @@ const AdminModuleManagement = () => {
                         {/* Action Buttons */}
                         <div className="flex items-center gap-3">
                           <button
-                            className="bg-[#edecec] text-black px-3 mx-3 py-1 rounded-md"
+                            className="bg-[#edecec] text-black rounded-md px-4 py-2"
                             onClick={() => {
                               if (!module.name) {
                                 alert('Please enter a module title first.')
@@ -571,7 +570,13 @@ const AdminModuleManagement = () => {
                           >
                             Preview
                           </button>
-                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                          <button
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                            onClick={() => {
+                              setSelectedModule(module) // Set the selected module for edit
+                              setIsModalOpen(true)
+                            }}
+                          >
                             Edit
                           </button>
                           <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">

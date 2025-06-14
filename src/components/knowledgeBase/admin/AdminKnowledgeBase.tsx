@@ -395,16 +395,18 @@ const AdminDocumentManagement = () => {
                       </button>
                       <div className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-[#E5E7EB] z-10 hidden group-hover:block">
                         <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2 px-2">
-                          {document.tag.map((tag, index) => {
-                            const tagClass = getTagClass(tag)
-                            return (
-                              <li key={index}>
-                                <a href="#" className={`tag-badge ${tagClass}`}>
-                                  {tag}
-                                </a>
-                              </li>
-                            )
-                          })}
+                          {document.tag.length > 0 ? (
+                            document.tag.map((tag, index) => {
+                              const tagClass = getTagClass(tag)
+                              return (
+                                <li key={index}>
+                                  <span className={`tag-badge ${tagClass}`}>{tag}</span>
+                                </li>
+                              )
+                            })
+                          ) : (
+                            <span className="text-gray-400 italic">No tag</span>
+                          )}
                         </ul>
                         <a
                           href="#"

@@ -73,7 +73,7 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
     <nav
       className={`fixed left-0 top-0 h-full ${
         isCollapsed ? 'w-16 md:w-20' : 'w-fit'
-      } bg-[#062D74] text-white shadow-lg flex flex-col transition-all duration-300 ease-in-out z-50`}
+      } bg-[#062D74] text-white shadow-lg flex flex-col transition-all duration-300 ease-in-out z-10`}
     >
       {/* Logo Section */}
       <div
@@ -197,8 +197,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.settings />}
           text="Settings"
-          link="/settings"
-          active={isActive('/admin/settings')}
+          link="/setting"
+          active={isActive('/setting')}
           collapsed={isCollapsed}
         />
       </div>

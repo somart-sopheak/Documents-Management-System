@@ -1,0 +1,23 @@
++ Admin
+-----------------------
+- Dashboard - create, view task
+- Task Management - whole page
+- Document Management - edit, delete button
+- Module Management - Edit, delete
+- Learning Path - Edit, delete, assign user
+- Role - view, delete
+- employee - view, edit, delete, add employee
+- Test - whole page
+- Faq - fix screen
+- report center - whole screen
+- setting - fix screen
+
++ User
+-----------------------
+- global - fix filter
+
+===
+- learning path - fix sidebar and content
+- documents base - fix content
+- my task - the whole page
+- bookmarks - whole page

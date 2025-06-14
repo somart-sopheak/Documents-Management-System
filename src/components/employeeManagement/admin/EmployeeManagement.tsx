@@ -2,20 +2,21 @@ import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
 import { employeeData } from '@/data/SampleData'
 import { useRef, useState } from 'react'
+import CreateEmployeeForm from '../CreateEmployeeModal'
+import CreateEmployeeModal from '../CreateEmployeeModal'
 
 type Employee = {
   id: number
   name: string
   gmail: string
   phone: string
-  emergency_contact: string
   role: string
   position: string
   start_date: string
   bank_account: string
-  status: number
+  status: string
+  img: string
   last_modify: string
-  password_hash: string
 }
 
 type FilterConfig = {
@@ -33,8 +34,9 @@ const AdminEmployeeManagement = () => {
   const filterRef = useRef<{ resetFilters: () => void; resetSingleFilter: (key: string) => void }>(
     null
   )
-  const employees: Employee[] = employeeData
-  const [employee, setEmployee] = useState<Employee[]>(employees)
+
+  const [employees, setEmployee] = useState<Employee[]>(employeeData)
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null)
   const filterConfig: FilterConfig[] = [
     {
       key: 'role',
@@ -69,7 +71,7 @@ const AdminEmployeeManagement = () => {
   ]
   const [selectedEmployees, setSelectedEmployees] = useState<Set<number>>(new Set())
 
-  const filteredEmployees = employee.filter((employee) => {
+  const filteredEmployees = employees.filter((employee) => {
     // Search by name
     if (searchTerm && !employee.name.toLowerCase().includes(searchTerm.toLowerCase())) return false
 
@@ -81,7 +83,11 @@ const AdminEmployeeManagement = () => {
     // Status filter
     if (activeFilters.status && activeFilters.status !== 'All') {
       const isActive = activeFilters.status === 'Active'
-      if ((isActive && employee.status !== 1) || (!isActive && employee.status !== 0)) return false
+      if (
+        (isActive && employee.status !== 'active') ||
+        (!isActive && employee.status !== 'inactive')
+      )
+        return false
     }
 
     // Last Modify filter
@@ -124,11 +130,102 @@ const AdminEmployeeManagement = () => {
     setEmployee((prevEmployees) =>
       prevEmployees.map((employee) =>
         employee.id === employeeId
-          ? { ...employee, status: employee.status === 1 ? 0 : 1 }
+          ? { ...employee, status: employee.status === 'active' ? 'inactive' : 'active' }
           : employee
       )
     )
   }
+
+  const handleEmployeeSubmit = (formData: Employee) => {
+    if (editingEmployee) {
+      // Update existing employee
+      setEmployee((prevEmployees) =>
+        prevEmployees.map((employee) =>
+          employee.id === editingEmployee.id
+            ? {
+                ...employee,
+                name: formData.name,
+                gmail: formData.gmail,
+                phone: formData.phone,
+                role: formData.role,
+                position: formData.position,
+                status: formData.status.toLowerCase() === 'active' ? 'active' : 'inactive',
+                last_modify: new Date().toISOString().split('T')[0],
+                bank_account: employee.bank_account, // Preserve unchanged field
+              }
+            : employee
+        )
+      )
+    } else {
+      // Create new employee
+      setEmployee((prevEmployees) => [
+        ...prevEmployees,
+        {
+          id: prevEmployees.length + 1,
+          name: formData.name,
+          gmail: formData.gmail,
+          phone: formData.phone,
+          role: formData.role,
+          position: formData.position,
+          status: formData.status.toLowerCase() === 'active' ? 'active' : 'inactive',
+          start_date: formData.start_date,
+          last_modify: new Date().toISOString().split('T')[0],
+          bank_account: '', // Default for new employee
+        },
+      ])
+    }
+    setIsModalOpen(false)
+    setEditingEmployee(null)
+  }
+
+  const openEmployeeModal = (employee: Employee | null = null) => {
+    if (employee) {
+      setEditingEmployee({
+        id: employee.id,
+        name: employee.name,
+        role: employee.role,
+        gmail: employee.gmail,
+        phone: employee.phone,
+        img: employee.img,
+        position: employee.position,
+        bank_account: employee.bank_account,
+        status: employee.status,
+        start_date: employee.start_date,
+        last_modify: new Date().toISOString().split('T')[0],
+      })
+    } else {
+      setEditingEmployee(null)
+    }
+    setIsModalOpen(true)
+  }
+
+  // Update the handleAction function
+  const handleAction = (employeeId: number, action: 'view' | 'edit' | 'delete') => {
+    if (action === 'edit') {
+      const employeeToEdit = employees.find((employee) => employee.id === employeeId)
+      if (employeeToEdit) {
+        // Convert the role data to match RoleModalData structure
+        setEditingEmployee({
+          id: employeeToEdit.id,
+          name: employeeToEdit.name,
+          role: employeeToEdit.role,
+          gmail: employeeToEdit.gmail,
+          phone: employeeToEdit.phone,
+          img: employeeToEdit.img === '' ? 'No Image' : employeeToEdit.img,
+          position: employeeToEdit.position,
+          bank_account: employeeToEdit.bank_account,
+          status: employeeToEdit.status,
+          start_date: employeeToEdit.start_date,
+          last_modify: new Date().toISOString().split('T')[0],
+        })
+        setIsModalOpen(true)
+      }
+    } else if (action === 'delete') {
+      // Handle delete
+    }
+  }
+
+  const handleUpload = () => {}
 
   return (
     <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10">
@@ -183,10 +280,10 @@ const AdminEmployeeManagement = () => {
                 }
               />
             </div>
-            {/* Upload Button */}
+            {/* Add Button */}
             <button
               className="relative flex items-center justify-center gap-2 overflow-hidden bg-blue-600 px-4 py-2 rounded-md font-medium text-white transition-all duration-300 before:absolute before:inset-0 before:border-0 before:border-white before:duration-100 before:ease-linear hover:bg-white hover:text-blue-600 hover:shadow-md hover:shadow-blue-300 hover:before:border-[25px] group"
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => openEmployeeModal()}
             >
               <svg
                 width="20"
@@ -199,16 +296,15 @@ const AdminEmployeeManagement = () => {
               >
                 <path d="M12 4v16m8-8H4" />
               </svg>
-              <span className="relative z-10">Upload</span>
+              <span className="relative z-10">Add Employee</span>
             </button>
-            {/* {isModalOpen && (
-              <UploadDocumentModal
+            {isModalOpen && (
+              <CreateEmployeeForm
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                onUpload={handleUpload}
-                title="Upload New Document"
+                onSubmit={handleUpload}
               />
-            )} */}
+            )}
           </div>
           {/* Active Filters Display */}
           {Object.keys(activeFilters).length > 0 && (
@@ -319,7 +415,7 @@ const AdminEmployeeManagement = () => {
                     <div className="flex items-center justify-center">
                       <input
                         type="checkbox"
-                        checked={employee.status === 1}
+                        checked={employee.status === 'active'}
                         onChange={() => toggleStatus(employee.id)}
                         className="sr-only peer"
                         aria-label={`Toggle status for ${employee.name} employee`}
@@ -331,7 +427,7 @@ const AdminEmployeeManagement = () => {
                           after:rounded-full after:w-5 after:h-5 after:transition-all
                           peer-checked:after:translate-x-6 cursor-pointer border-2
                           ${
-                            employee.status === 1
+                            employee.status === 'active'
                               ? 'bg-[#DCFCE7] border-[#15803D] after:bg-[#15803D]'
                               : 'bg-[#FEE2E2] border-[#B91C1C] after:bg-[#B91C1C]'
                           }
@@ -355,7 +451,7 @@ const AdminEmployeeManagement = () => {
                         <div className="py-1">
                           <button
                             className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                            // onClick={() => handleAction(employee.id, 'view')}
+                            onClick={() => handleAction(employee.id, 'view')}
                           >
                             <svg
                               className="w-4 h-4 mr-2"
@@ -380,7 +476,11 @@ const AdminEmployeeManagement = () => {
                           </button>
                           <button
                             className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                            // onClick={() => handleAction(employee.id, 'edit')}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              const roleToEdit = employees.find((r) => r.id === employee.id)
+                              if (roleToEdit) openEmployeeModal(roleToEdit)
+                            }}
                           >
                             <svg
                               className="w-4 h-4 mr-2"
@@ -431,7 +531,7 @@ const AdminEmployeeManagement = () => {
               <span className="font-medium">
                 {filteredEmployees.length > 0 ? '1' : '0'}-{filteredEmployees.length}
               </span>{' '}
-              of <span className="font-medium">{employees.length}</span> Documents
+              of <span className="font-medium">{employees.length}</span> Employee
               {Object.keys(activeFilters).length > 0 && (
                 <span className="text-blue-600 ml-2">({filteredEmployees.length} filtered)</span>
               )}
@@ -476,6 +576,15 @@ const AdminEmployeeManagement = () => {
           </div>
         </div>
       </div>
+      <CreateEmployeeModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false)
+          setEditingEmployee(null)
+        }}
+        onSubmit={handleEmployeeSubmit}
+        editData={editingEmployee}
+      />
     </div>
   )
 }

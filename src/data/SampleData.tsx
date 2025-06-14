@@ -1,5 +1,25 @@
 import { ContentBlock } from '@/utils/module'
 
+export type Permission = {
+  module: boolean | '-'
+  permission: Record<string, boolean>
+}
+export const permissionModuleKeys = [
+  'userManagement',
+  'documentManagement',
+  'taskManagement',
+  'learningPathManagement',
+  'testSkillManagement',
+  'contentManagement',
+] as const
+
+export const reportModuleKeys = [
+  'userReport',
+  'taskReport',
+  'systemReport',
+  'contentReport',
+] as const
+
 export const userData = [
   { id: 1, name: 'Jess Leos', img: '' },
   { id: 2, name: 'Robert Bough', img: '' },
@@ -14,56 +34,117 @@ export const userData = [
 export const roleData = [
   {
     id: 1,
+    class: 'admin',
     name: 'Admin',
-    accessible: 5,
-    member: 5,
+    accessible: {
+      userManagement: ['create', 'edit', 'delete', 'view', 'reset_password', 'assign_role'], // Updated keys
+      documentManagement: ['upload', 'download', 'delete'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: ['John', 'Linda', 'Leak', 'Sok'],
     status: 'Active',
     lastModify: '2025-06-05',
   },
   {
     id: 2,
     name: 'Manager',
-    accessible: 3,
-    member: 8,
+    class: 'admin',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: ['Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank', 'Grace', 'Hannah'],
     status: 'Active',
     lastModify: '2025-05-30',
   },
   {
     id: 3,
     name: 'User',
-    accessible: 3,
-    member: 0,
+    class: 'learner',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [], // Note: 'learning_resources' removed or mapped to 'learningPathManagement'
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Inactive',
     lastModify: '2025-05-15',
   },
   {
     id: 4,
-    name: 'User',
-    accessible: 0,
-    member: 0,
+    name: 'Senior',
+    class: 'learner',
+    accessible: {
+      userManagement: [],
+      documentManagement: [],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Inactive',
     lastModify: '2025-05-20',
   },
   {
     id: 5,
     name: 'Moderator',
-    accessible: 3,
-    member: 0,
+    class: 'admin',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Active',
     lastModify: '2025-06-04',
   },
 ]
 
+// permissionModuleData and reportModuleData remain mostly unchanged, but ensure keys are consistent
 export const permissionModuleData = {
   userManagement: {
-    module: false, // Main module toggle
+    module: false,
     permission: {
-      createUser: false,
-      editUser: false,
-      deleteUser: false,
-      viewUsers: false,
-      resetPassword: false,
-      assignRoles: false,
+      create: false,
+      edit: false,
+      delete: false,
+      view: false,
+      reset_password: false,
+      assign_role: false,
     },
   },
   documentManagement: {
@@ -84,7 +165,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -95,7 +176,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -106,7 +187,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -117,7 +198,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -218,70 +299,65 @@ export const employeeData = [
     name: 'Alice Johnson',
     gmail: 'alice.johnson@company.com',
     phone: '+1-555-987-6543',
-    emergency_contact: 'Bob Johnson, +1-555-123-4567',
     role: 'Admin',
     position: 'Backend Developer',
     start_date: '2024-03-15',
     bank_account: 'US1234567890',
-    status: 1, // Active
+    status: 'active', // Active
     last_modify: '2025-06-10',
-    password_hash: '$2b$10$4X8vL9k2z3j5m7n9p0q2r3.t5u6v7w8x9y0z1a2b3c4d5e6f7g8h9i',
+    img: '',
   },
   {
     id: 102,
     name: 'Bob Smith',
     gmail: 'bob.smith@company.com',
     phone: '+1-555-456-7890',
-    emergency_contact: 'Carol Smith, +1-555-234-5678',
     role: 'User',
     position: 'Mobile Developer',
     start_date: '2023-11-01',
     bank_account: 'US0987654321',
-    status: 1, // Active
+    status: 'active', // Active
     last_modify: '2025-06-01',
-    password_hash: '$2b$10$9i8h7g6f5e4d3c2b1a0z9y.x8w7v6u5t4r3q2p0n9m8j7k6l5m4n3o',
+    img: '',
   },
   {
     id: 103,
     name: 'Clara Lee',
     gmail: 'clara.lee@company.com',
     phone: '+44-20-1234-5678',
-    emergency_contact: 'David Lee, +44-20-8765-4321',
     role: 'User',
     position: 'Frontend Developer',
     start_date: '2024-07-01',
     bank_account: 'UK5432109876',
-    status: 2, // On Leave
+    status: 'inactive', // On Leave
     last_modify: '2025-06-05',
-    password_hash: '$2b$10$a1b2c3d4e5f6g7h8i9j0k1.l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6',
+    img: '',
   },
   {
     id: 104,
     name: 'David Patel',
     gmail: 'david.patel@company.com',
     phone: '+91-98765-43210',
-    emergency_contact: 'Emma Patel, +91-87654-32109',
     role: 'Admin',
     position: 'DevOps Engineer',
     start_date: '2022-09-10',
     bank_account: 'IN123456789012',
-    status: 0, // Terminated
+    status: 'active', // Terminated
     last_modify: '2025-03-15',
-    password_hash: '$2b$10$z6y5x4w3v2u1t0s9r8q7p6.o5n4m3l2k1j0i9h8g7f6e5d4c3b2a1',
+    img: '',
   },
   {
     id: 105,
     name: 'Emma Wong',
     gmail: 'emma.wong@company.com',
     phone: '+65-9123-4567',
-    emergency_contact: 'Frank Wong, +65-8765-4321',
     role: 'User',
     position: 'QA Engineer',
     start_date: '2025-01-01',
     bank_account: 'SG9876543210',
-    status: 1, // Active
+    status: 'inactive', // Active
     last_modify: '2025-06-10',
-    password_hash: '$2b$10$1a2b3c4d5e6f7g8h9i0j1k.l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a',
+    img: '',
   },
 ]
 
