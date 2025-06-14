@@ -1,55 +1,57 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import FilterComponent from '@/components/Filter';
-import { icon } from '@/components/Icon';
-import { roleData, userData } from '@/data/SampleData';
-import Image from 'next/image';
-import { useRef, useState } from 'react';
-import CreateRoleModal, { RoleModalData } from './CreateRoleModal';
+import FilterComponent from '@/components/Filter'
+import { icon } from '@/components/Icon'
+import { roleData, userData } from '@/data/SampleData'
+import Image from 'next/image'
+import { useRef, useState } from 'react'
+import CreateRoleModal, { RoleModalData } from '../CreateRoleModal'
 
 // Type Definitions
-interface Role {
-  id: number;
-  name: string;
-  accessible: number;
-  member: number;
-  status: 'Active' | 'Inactive';
-  lastModify: string;
+type Role = {
+  id: number
+  name: string
+  accessible: number
+  member: number
+  status: 'Active' | 'Inactive'
+  lastModify: string
 }
 
-interface FilterConfig {
-  key: string;
-  label: string;
-  type: 'dropdown' | 'number';
-  defaultValue?: string | number;
-  options?: Array<{ value: string | number; label: string }>;
+type FilterConfig = {
+  key: string
+  label: string
+  type: 'dropdown' | 'number'
+  defaultValue?: string | number
+  options?: Array<{ value: string | number; label: string }>
 }
 
-interface MenuItem {
-  id: string;
-  title: string;
-  hasSubmenu: boolean;
-  submenuItems?: Array<{ title: string }>;
+type MenuItem = {
+  id: string
+  title: string
+  hasSubmenu: boolean
+  submenuItems?: Array<{ title: string }>
 }
 
-interface CollapsibleMenuProps {
-  menuItems?: MenuItem[];
-  title?: string;
-  className?: string;
-  onItemClick?: (item: MenuItem, subItem: { title: string } | null) => void;
-  defaultExpanded?: Record<string, boolean>;
-  singleExpanded?: boolean;
+type CollapsibleMenuProps = {
+  menuItems?: MenuItem[]
+  title?: string
+  className?: string
+  onItemClick?: (item: MenuItem, subItem: { title: string } | null) => void
+  defaultExpanded?: Record<string, boolean>
+  singleExpanded?: boolean
 }
 
-const RoleManagement = () => {
-  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({});
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+const AdminRoleManagement = () => {
+  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({})
+  const [searchTerm, setSearchTerm] = useState('')
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('Admin')
   const filterRef = useRef<{ resetFilters: () => void; resetSingleFilter: (key: string) => void }>(
     null
-  );
-  const [openDropdown, setOpenDropdown] = useState<number | null>(null);
-  const [roles, setRoles] = useState(roleData);
-  const users = userData;
+  )
+  const [openDropdown, setOpenDropdown] = useState<number | null>(null)
+  const [roles, setRoles] = useState(roleData)
+  const users = userData
+  const tabs = ['Admin', 'Leaner']
 
   const filterConfig: FilterConfig[] = [
     {
@@ -100,28 +102,28 @@ const RoleManagement = () => {
         { value: 'Last Month', label: 'Last Month' },
       ],
     },
-  ];
+  ]
 
   // Filter handlers
   const handleApplyFilter = (filters: Record<string, unknown>) => {
-    setActiveFilters(filters);
-  };
+    setActiveFilters(filters)
+  }
 
   const handleClearAll = () => {
-    setActiveFilters({});
+    setActiveFilters({})
     if (filterRef.current) {
-      filterRef.current.resetFilters();
+      filterRef.current.resetFilters()
     }
-  };
+  }
 
   const filteredRoles = roles.filter((role) => {
     // Search filter
     if (searchTerm && !role.name.toLowerCase().includes(searchTerm.toLowerCase())) {
-      return false;
+      return false
     }
     // Role filter
     if (activeFilters.role && activeFilters.role !== 'All' && role.name !== activeFilters.role) {
-      return false;
+      return false
     }
 
     // Member filter
@@ -130,7 +132,7 @@ const RoleManagement = () => {
       activeFilters.member !== '' &&
       role.member !== Number(activeFilters.member)
     ) {
-      return false;
+      return false
     }
 
     // Accessible filter
@@ -139,7 +141,7 @@ const RoleManagement = () => {
       activeFilters.accessible !== '' &&
       role.accessible !== Number(activeFilters.accessible)
     ) {
-      return false;
+      return false
     }
 
     // Status filter
@@ -148,55 +150,55 @@ const RoleManagement = () => {
       activeFilters.status !== 'All' &&
       role.status !== activeFilters.status
     ) {
-      return false;
+      return false
     }
 
     // Last modify filter
     if (activeFilters.lastModify && activeFilters.lastModify !== 'Today') {
-      const currentDate = new Date();
-      currentDate.setHours(0, 0, 0, 0); // Normalize to midnight
-      const roleModifyDate = new Date(role.lastModify);
-      roleModifyDate.setHours(0, 0, 0, 0); // Normalize to midnight
-      const diffTime = currentDate.getTime() - roleModifyDate.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const currentDate = new Date()
+      currentDate.setHours(0, 0, 0, 0) // Normalize to midnight
+      const roleModifyDate = new Date(role.lastModify)
+      roleModifyDate.setHours(0, 0, 0, 0) // Normalize to midnight
+      const diffTime = currentDate.getTime() - roleModifyDate.getTime()
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
 
       switch (activeFilters.lastModify) {
         case 'Yesterday':
-          return diffDays === 1;
+          return diffDays === 1
         case 'Last Week':
-          return diffDays >= 2 && diffDays <= 7;
+          return diffDays >= 2 && diffDays <= 7
         case 'Last Month':
-          return diffDays >= 2 && diffDays <= 30;
+          return diffDays >= 2 && diffDays <= 30
         default:
-          return true;
+          return true
       }
     }
 
-    return true;
-  });
+    return true
+  })
 
-  const [selectedRoles, setSelectedRoles] = useState<Set<number>>(new Set());
+  const [selectedRoles, setSelectedRoles] = useState<Set<number>>(new Set())
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       // Select all roles
-      const allRoleIds = new Set(roles.map((role) => role.id));
-      setSelectedRoles(allRoleIds);
+      const allRoleIds = new Set(roles.map((role) => role.id))
+      setSelectedRoles(allRoleIds)
     } else {
       // Deselect all roles
-      setSelectedRoles(new Set());
+      setSelectedRoles(new Set())
     }
-  };
+  }
 
   const handleSelectRole = (roleId: number, checked: boolean) => {
-    const newSelectedRoles = new Set(selectedRoles);
+    const newSelectedRoles = new Set(selectedRoles)
     if (checked) {
-      newSelectedRoles.add(roleId);
+      newSelectedRoles.add(roleId)
     } else {
-      newSelectedRoles.delete(roleId);
+      newSelectedRoles.delete(roleId)
     }
-    setSelectedRoles(newSelectedRoles);
-  };
+    setSelectedRoles(newSelectedRoles)
+  }
 
   const handleRoleSubmit = (formData: RoleModalData) => {
     setRoles((prevRoles) => [
@@ -213,8 +215,8 @@ const RoleManagement = () => {
     setIsModalOpen(false)
   }
 
-  const isAllSelected = selectedRoles.size === roles.length && roles.length > 0;
-  const isIndeterminate = selectedRoles.size > 0 && selectedRoles.size < roles.length;
+  const isAllSelected = selectedRoles.size === roles.length && roles.length > 0
+  const isIndeterminate = selectedRoles.size > 0 && selectedRoles.size < roles.length
 
   const toggleStatus = (roleId: number) => {
     setRoles((prevRoles) =>
@@ -223,19 +225,19 @@ const RoleManagement = () => {
           ? { ...role, status: role.status === 'Active' ? 'Inactive' : 'Active' }
           : role
       )
-    );
-  };
+    )
+  }
 
   const handleAccessibleChange = (roleId: number, newAccessible: string) => {
     // Implement logic to update the accessible value for the role
-    console.log(`Updating role ${roleId} to accessible: ${newAccessible}`);
-    setOpenDropdown(null);
-  };
+    console.log(`Updating role ${roleId} to accessible: ${newAccessible}`)
+    setOpenDropdown(null)
+  }
 
   const handleAction = (roleId: number, action: 'view' | 'edit' | 'delete') => {
-    console.log(`Action ${action} on role ${roleId}`);
+    console.log(`Action ${action} on role ${roleId}`)
     // Implement your action logic here
-  };
+  }
 
   const CollapsibleMenu: React.FC<CollapsibleMenuProps> = ({
     menuItems = [],
@@ -245,28 +247,28 @@ const RoleManagement = () => {
     defaultExpanded = {},
     singleExpanded = false,
   }) => {
-    const [expandedSections, setExpandedSections] = useState(defaultExpanded);
+    const [expandedSections, setExpandedSections] = useState(defaultExpanded)
 
     const toggleSection = (section: string) => {
       setExpandedSections((prev) => {
         if (singleExpanded) {
           if (prev[section]) {
-            return {};
+            return {}
           } else {
-            return { [section]: true };
+            return { [section]: true }
           }
         } else {
           return {
             ...prev,
             [section]: !prev[section],
-          };
+          }
         }
-      });
-    };
+      })
+    }
 
     const handleItemClick = (item: MenuItem, subItem: { title: string } | null = null) => {
-      onItemClick?.(item, subItem);
-    };
+      onItemClick?.(item, subItem)
+    }
 
     return (
       <div
@@ -285,9 +287,9 @@ const RoleManagement = () => {
               <button
                 onClick={() => {
                   if (item.hasSubmenu) {
-                    toggleSection(item.id);
+                    toggleSection(item.id)
                   } else {
-                    handleItemClick(item);
+                    handleItemClick(item)
                   }
                 }}
                 className="w-full px-6 py-3 text-sm text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-150"
@@ -334,8 +336,8 @@ const RoleManagement = () => {
           ))}
         </div>
       </div>
-    );
-  };
+    )
+  }
 
   return (
     <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10">
@@ -421,7 +423,7 @@ const RoleManagement = () => {
               <span className="text-sm text-gray-600 font-medium">Active Filters:</span>
               {Object.entries(activeFilters).map(([key, value]) => {
                 // Skip empty or default values
-                if (!value || value === 'All' || value === 0 || value === '') return null;
+                if (!value || value === 'All' || value === 0 || value === '') return null
 
                 return (
                   <div
@@ -432,23 +434,23 @@ const RoleManagement = () => {
                       {key === 'role'
                         ? 'Role'
                         : key === 'status'
-                          ? 'Status'
-                          : key === 'member'
-                            ? 'Member'
-                            : key === 'accessible'
-                              ? 'Accessible'
-                              : key === 'lastModify'
-                                ? 'Last Modify'
-                                : key}
+                        ? 'Status'
+                        : key === 'member'
+                        ? 'Member'
+                        : key === 'accessible'
+                        ? 'Accessible'
+                        : key === 'lastModify'
+                        ? 'Last Modify'
+                        : key}
                       : {String(value)}
                     </span>
                     <button
                       onClick={() => {
-                        const newFilters = { ...activeFilters };
-                        delete newFilters[key];
-                        setActiveFilters(newFilters);
+                        const newFilters = { ...activeFilters }
+                        delete newFilters[key]
+                        setActiveFilters(newFilters)
                         if (filterRef.current) {
-                          filterRef.current.resetSingleFilter(key);
+                          filterRef.current.resetSingleFilter(key)
                         }
                       }}
                       className="ml-1 text-blue-600 hover:text-blue-800"
@@ -457,7 +459,7 @@ const RoleManagement = () => {
                       {<icon.closeSign />}
                     </button>
                   </div>
-                );
+                )
               })}
               <button
                 onClick={handleClearAll}
@@ -468,6 +470,21 @@ const RoleManagement = () => {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Tabs for Status */}
+      <div className="flex flex-row gap-3 bg-[#e5e6e7] p-1.5 items-center w-fit rounded-md mt-3 text-sm">
+        {tabs.map((tab) => (
+          <span
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-4 py-1 cursor-pointer rounded-md transition-colors ${
+              activeTab === tab ? 'bg-white text-black' : 'hover:bg-white'
+            }`}
+          >
+            {tab}
+          </span>
+        ))}
       </div>
       {/* Table Section */}
       <div className="flex-1 overflow-y-auto p-4 bg-white rounded-lg mb-4 scrollbarHidden">
@@ -480,7 +497,7 @@ const RoleManagement = () => {
                     type="checkbox"
                     checked={isAllSelected}
                     ref={(el) => {
-                      if (el) el.indeterminate = isIndeterminate;
+                      if (el) el.indeterminate = isIndeterminate
                     }}
                     onChange={(e) => handleSelectAll(e.target.checked)}
                     aria-label="Select all roles"
@@ -585,15 +602,15 @@ const RoleManagement = () => {
                             if (subItem) {
                               console.log(
                                 `Selected: ${item.title} -> ${subItem.title} for role ${role.id}`
-                              );
+                              )
                             } else {
-                              console.log(`Selected: ${item.title} for role ${role.id}`);
+                              console.log(`Selected: ${item.title} for role ${role.id}`)
                             }
                             // Update the role's accessible permissions here
                             handleAccessibleChange(
                               role.id,
                               subItem ? `${item.title}: ${subItem.title}` : item.title
-                            );
+                            )
                           }}
                         />
                       </div>
@@ -824,7 +841,7 @@ const RoleManagement = () => {
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default RoleManagement;
+export default AdminRoleManagement

@@ -94,3 +94,72 @@ input[type="number"] {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #05245c;
 }
+
+.tag-badge {
+  display: inline-block;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 0.875rem;
+  border-radius: 1.5rem;
+  white-space: nowrap;
+  border: 1px solid;
+
+}
+
+.tag-badge:hover {
+  background-color: #f3f4f6;
+}
+
+.tag-api {
+   border-color: #00897B;
+}
+
+.tag-getting-started {
+   border-color: #26C026;
+}
+
+.tag-guide {
+   border-color: #F57C00;
+}
+
+.tag-javascript {
+   border-color: #F7DF1E;
+}
+
+.tag-typescript {
+   border-color: #007ACC;
+}
+
+.tag-framework {
+   border-color: #6A1B9A;
+}
+
+.tag-laravel {
+   border-color: #FF2D20;
+}
+
+.tag-php {
+   border-color: #777BB4;
+}
+
+.tag-node-js {
+   border-color: #3C873A;
+}
+
+.tag-python {
+   border-color: #306998;
+}
+
+.tag-dart {
+   border-color: #0175C2;
+}
+
+.tag-flutter {
+   border-color: #02569B;
+}
+
+.tag-default {
+   border-color: #6B7280;
+}

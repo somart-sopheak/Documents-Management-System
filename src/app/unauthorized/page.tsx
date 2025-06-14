@@ -7,5 +7,5 @@ export default function UnauthorizedPage() {
         <p>You don&#39;t have permission to view this page</p>
       </div>
     </div>
-  );
+  )
 }

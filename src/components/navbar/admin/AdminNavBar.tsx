@@ -69,21 +69,6 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
     setIsProfileOpen(false)
   }
 
-  // Function to handle navigation with error checking
-  const handleNavigation = async (path: string) => {
-    try {
-      // Attempt to navigate to the path
-      await router.push(path)
-      // Check if the page exists by verifying the pathname after navigation
-      if (pathname !== path) {
-        router.push('/not-found')
-      }
-    } catch (error) {
-      // If navigation fails, redirect to not-found page
-      router.push('/not-found')
-    }
-  }
-
   return (
     <nav
       className={`fixed left-0 top-0 h-full ${
@@ -148,8 +133,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.taskManagement />}
           text="Task Management"
-          link="/tasks"
-          active={isActive('/tasks')}
+          link="/task"
+          active={isActive('/task')}
           collapsed={isCollapsed}
         />
         <NavItem
@@ -162,15 +147,15 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.moduleManagement />}
           text="Module Management"
-          link="/courses"
-          active={isActive('/courses')}
+          link="/module-management"
+          active={isActive('/module-management')}
           collapsed={isCollapsed}
         />
         <NavItem
           icon={<icon.pathManagement />}
           text="Path Management"
-          link="/learning-paths"
-          active={isActive('/learning-paths')}
+          link="/learning-path"
+          active={isActive('/learning-path')}
           collapsed={isCollapsed}
         />
         <NavItem
@@ -182,9 +167,9 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         />
         <NavItem
           icon={<icon.userManagement />}
-          text="User Management"
-          link="/users"
-          active={isActive('/users')}
+          text="Employee Management"
+          link="/employee-management"
+          active={isActive('/employee-management')}
           collapsed={isCollapsed}
         />
         <NavItem
@@ -197,8 +182,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.faqManagement />}
           text="FAQ Management"
-          link="/faq"
-          active={isActive('/faq')}
+          link="/admin/faq"
+          active={isActive('/admin/faq')}
           collapsed={isCollapsed}
         />
         <div className="my-2 border-t border-blue-600"></div>
@@ -212,8 +197,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.settings />}
           text="Settings"
-          link="/settings"
-          active={isActive('/admin/settings')}
+          link="/admin/setting"
+          active={isActive('/admin/setting')}
           collapsed={isCollapsed}
         />
       </div>

@@ -1,8 +1,17 @@
 'use client'
 
-import { Player } from '@lottiefiles/react-lottie-player'
 import { motion } from 'framer-motion'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
+
+// Dynamically import the Lottie player with SSR disabled
+const LottiePlayer = dynamic(
+  () => import('@lottiefiles/react-lottie-player').then((mod) => mod.Player),
+  {
+    ssr: false,
+    loading: () => <div className="w-[500px] h-[200px] mb-8" />, // Optional placeholder
+  }
+)
 
 export default function NotFound() {
   const router = useRouter()
@@ -15,7 +24,7 @@ export default function NotFound() {
         transition={{ duration: 0.8 }}
         className="w-[500px] h-[200px] mb-8"
       >
-        <Player
+        <LottiePlayer
           autoplay
           loop
           src="/animation/not-found.json"
@@ -38,7 +47,7 @@ export default function NotFound() {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4 }}
       >
-        Oops! The page you're looking for doesn’t exist.
+        Oops! The page you're looking for doesn't exist.
       </motion.p>
 
       <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
