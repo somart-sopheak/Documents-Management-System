@@ -28,10 +28,6 @@ const NotFoundResult = ({ text }: { text?: string }) => {
           />
           {text || ' Courses Not Found!'}
         </motion.div>
-<<<<<<< HEAD
-=======
-
->>>>>>> be310997522174efaf86792b8cb76f12c2bfa322
       </div>
     </div>
   )
