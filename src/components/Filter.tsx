@@ -730,8 +730,8 @@ const FilterComponent = forwardRef<FilterHandle, FilterProps>(
                     typeof currentValue === 'string' || typeof currentValue === 'number'
                       ? currentValue
                       : typeof defaultValue === 'string' || typeof defaultValue === 'number'
-                      ? defaultValue
-                      : ''
+                        ? defaultValue
+                        : ''
                   }
                   onChange={(value) => handleDropdownChange(key, value)}
                 />

@@ -1,4 +1,4 @@
-import { ContentBlock } from '@/utils/module'
+import { Course } from '@/utils/ModuleType'
 
 export type Permission = {
   module: boolean | '-'
@@ -246,35 +246,43 @@ export const reportModuleData = {
 export const documentsData = [
   {
     id: 1,
-    name: 'DBX Developer Guide',
-    Category: 'frontend',
-    tag: ['getting started', 'guide'],
-    status: 1,
+    title: 'DBX Developer Guide',
+    file: 'dbx_developer_guide.mdx',
+    category: 'frontend',
+    tags: ['getting started', 'guide'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 2,
-    name: 'Key Features Overview',
-    Category: 'backend',
-    tag: ['getting started', 'guide', 'api'],
-    status: 1,
+    title: 'Key Features Overview',
+    file: 'key_features_overview.mdx',
+    category: 'backend',
+    tags: ['getting started', 'guide', 'api'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 3,
-    name: 'Quick Start Tutorial',
-    Category: 'backend',
-    tag: ['guide'],
-    status: 1,
+    title: 'Quick Start Tutorial',
+    file: 'quick_start_tutorial.mdx',
+    category: 'backend',
+    tags: ['guide'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 4,
-    name: 'How do I reset my API Key?',
-    Category: 'frontend',
-    tag: [],
-    status: 0,
+    title: 'How do I reset my API Key?',
+    file: 'how_t0_reset_api_key.mdx',
+    category: 'frontend',
+    tags: [],
+    status: 'inactive',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
 ]
 
@@ -361,279 +369,94 @@ export const employeeData = [
   },
 ]
 
-type Module = {
-  id: number
-  name: string
-  category: string
-  status: number
-  create_date: string
-  tag: string[]
-  learning_path: number[]
-  description: string
-  last_modify: string
-  content: ContentBlock[]
-}
-
-export const moduleData: Module[] = [
+export const moduleData: Course[] = [
   {
     id: 1,
-    name: 'Python for Data Science',
+    title: 'Python for Data Science',
     category: 'Backend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-02-10',
-    tag: ['Python', 'Getting Started', 'Guide'],
+    tags: ['Python', 'Getting Started', 'Guide'],
     learning_path: [201, 202, 203, 204, 205, 207],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
-    content: [
+    quiz: [
       {
-        type: 'header',
-        level: 1,
-        content: 'Introduction to Python',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'Python is a high-level, interpreted programming language known for its simplicity and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming.',
-      },
-      {
-        type: 'table',
-        headers: ['Name', 'Age', 'Occupation'],
-        rows: [
-          ['Alice', '30', 'Engineer'],
-          ['Bob', '25', 'Designer'],
-          ['Charlie', '35', 'Teacher'],
-        ],
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Why Learn Python?',
-      },
-      {
-        type: 'list',
-        items: [
-          'Easy to learn and read',
-          'Used in data science, web development, automation, AI/ML',
-          'Large community and ecosystem',
-          'Cross-platform compatibility',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'python',
-        code: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Quiz Time!',
-      },
-      {
+        id: '1',
         type: 'mcq',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        options: ['_myVar', '2ndVar', 'my_var', 'MyVar', 'asda'],
-        correctAnswer: 'B',
-      },
-      {
-        type: 'true_false',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        correctAnswer: 'true',
-      },
-      {
-        type: 'code_question',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-        correctAnswer: 'hello',
-        language: 'python',
-      },
-      {
-        type: 'mcq',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-        correctAnswer: 'A',
+        question: 'what is ....',
         options: ['A', 'B', 'C', 'D'],
-        language: 'python',
+        correctAnswer: 'A',
+      },
+      {
+        id: '2',
+        type: 'code_question',
+        question: 'what is ....',
+        codeSnippet: 'asd',
+        language: 'javascript',
+        correctAnswer: 'A',
       },
     ],
   },
   {
     id: 2,
-    name: 'Cloud Computing Essentials',
+    title: 'Cloud Computing Essentials',
     category: 'Backend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-04-05',
-    tag: ['Dart', 'Guide', 'API'],
+    tags: ['Dart', 'Guide', 'API'],
     learning_path: [203],
     description: 'Learn the fundamentals of cloud computing and major platforms.',
     last_modify: '2025-06-09',
-    content: [
-      {
-        type: 'header',
-        level: 1,
-        content: 'Getting Started with Node.js',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'Node.js is an open-source, cross-platform JavaScript runtime environment that executes JavaScript code outside a web browser. It’s commonly used for backend services (APIs, microservices).',
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Core Concepts',
-      },
-      {
-        type: 'list',
-        items: [
-          'Event-driven architecture',
-          'Non-blocking I/O',
-          'NPM package manager',
-          'Single-threaded event loop',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'javascript',
-        code: `const http = require('http');\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello World\\n');\n});\n\nserver.listen(3000, () => {\n  console.log('Server running at http://localhost:3000/');\n});`,
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Quick Quiz',
-      },
-      {
-        type: 'mcq',
-        question: 'Which module is used to create an HTTP server in Node.js?',
-        options: ['fs', 'http', 'express', 'path'],
-        correctAnswer: 'B',
-      },
-    ],
+    quiz: [],
   },
   {
     id: 3,
-    name: 'GraphQL API Development',
+    title: 'GraphQL API Development',
     category: 'Frontend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-03-15',
-    tag: ['PHP', 'API', 'Laravel'],
+    tags: ['PHP', 'API', 'Laravel'],
     learning_path: [204, 205],
     description: 'Build and optimize APIs using GraphQL with real-world examples.',
     last_modify: '2025-06-07',
-    content: [
-      {
-        type: 'header',
-        level: 1,
-        content: 'React Fundamentals',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'React is a JavaScript library for building user interfaces. It allows developers to create reusable UI components and manage application state efficiently using hooks and context.',
-      },
-      {
-        type: 'header',
-        level: 2,
-        content: 'Key Features of React',
-      },
-      {
-        type: 'list',
-        items: [
-          'Component-based architecture',
-          'Virtual DOM',
-          'Unidirectional data flow',
-          'JSX syntax',
-          'Rich ecosystem (e.g., Redux, Router)',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'javascript',
-        code: `import React from 'react';\n\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>;\n}\n\nexport default Greeting;`,
-      },
-      {
-        type: 'header',
-        level: 3,
-        content: 'Test Your Knowledge',
-      },
-      {
-        type: 'mcq',
-        question: 'What does JSX stand for?',
-        options: [
-          'JavaScript XML',
-          'JavaScript Extension',
-          'Java Syntax Extension',
-          'JavaScript and XML',
-        ],
-        correctAnswer: 'D',
-      },
-    ],
+    quiz: [],
   },
   {
     id: 4,
-    name: 'Machine Learning Basics',
+    title: 'Machine Learning Basics',
     category: 'Frontend',
-    status: 2,
+    status: 'draft',
+    file: '',
     create_date: '2025-05-20',
-    tag: ['Typescript', 'Python', 'Javascript'],
+    tags: ['Typescript', 'Python', 'Javascript'],
     learning_path: [206],
     description: 'Introduction to machine learning concepts and algorithms.',
     last_modify: '2025-06-10',
-    content: [],
+    quiz: [],
   },
   {
     id: 5,
-    name: 'Legacy Java Systems',
+    title: 'Legacy Java Systems',
     category: 'Frontend',
-    status: 3,
+    status: 'archived',
     create_date: '2024-12-01',
-    tag: ['Node.js', 'Getting Started', 'Dart'],
+    file: '',
+    tags: ['Node.js', 'Getting Started', 'Dart'],
     learning_path: [207],
     description: 'Maintain and upgrade legacy Java applications.',
     last_modify: '2025-05-30',
-    content: [],
-  },
-  {
-    id: 6,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-06-09',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
-  },
-  {
-    id: 7,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-06-03',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
-  },
-  {
-    id: 8,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-05-10',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
+    quiz: [],
   },
 ]
 
 export const learningPathData = [
   {
     id: 201,
+    slug: 'data_science_fundamentals',
     title: 'Data Science Fundamentals',
     create_date: '2025-01-20',
     last_modify: '2025-06-08',
@@ -648,6 +471,7 @@ export const learningPathData = [
   },
   {
     id: 202,
+    slug: 'advanced_data_processing',
     title: 'Advanced Data Processing',
     create_date: '2025-02-01',
     last_modify: '2025-06-09',
@@ -662,6 +486,7 @@ export const learningPathData = [
   },
   {
     id: 203,
+    slug: 'cloud_computing_starter',
     title: 'Cloud Computing Starter',
     create_date: '2025-03-10',
     last_modify: '2025-06-09',
@@ -675,6 +500,7 @@ export const learningPathData = [
   },
   {
     id: 204,
+    slug: 'modern_web_devolopment',
     title: 'Modern Web Development',
     create_date: '2025-02-25',
     last_modify: '2025-06-07',
@@ -688,6 +514,7 @@ export const learningPathData = [
   },
   {
     id: 205,
+    slug: 'full_stack_development',
     title: 'Full-Stack Development',
     create_date: '2025-03-01',
     last_modify: '2025-06-08',
@@ -702,6 +529,7 @@ export const learningPathData = [
   },
   {
     id: 206,
+    slug: 'ai_and_machine_learning_intro',
     title: 'AI and Machine Learning Intro',
     create_date: '2025-04-15',
     last_modify: '2025-06-10',
@@ -715,6 +543,7 @@ export const learningPathData = [
   },
   {
     id: 207,
+    slug: 'legacy_systems_maintenance',
     title: 'Legacy Systems Maintenance',
     create_date: '2024-11-15',
     last_modify: '2025-05-30',

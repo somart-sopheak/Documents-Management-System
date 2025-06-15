@@ -29,11 +29,6 @@ type FilterConfig = {
   options?: Array<{ value: string | number; label: string }>
 }
 
-interface Module {
-  id: number
-  title: string
-}
-
 const AdminLearningPath = () => {
   const [activeTab, setActiveTab] = useState('Published')
   const [expandedPaths, setExpandedPaths] = useState<number | null>(null)
@@ -45,7 +40,8 @@ const AdminLearningPath = () => {
     resetFilters: () => void
     resetSingleFilter: (key: string) => void
   }>(null)
-  const [selectedPath, setSelectedPath] = useState('HTML Beginner Roadmap')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [selectedPath, setSelectedPath] = useState<string>('')
   const tabs = ['Published', 'Draft', 'Archived']
   const learningPaths: Path[] = learningPathData
 
@@ -308,14 +304,14 @@ const AdminLearningPath = () => {
                       {key === 'category'
                         ? 'Category'
                         : key === 'tag'
-                        ? 'Tag'
-                        : key == 'learningPath'
-                        ? 'Learning Path '
-                        : key === 'createDate'
-                        ? 'Create Date'
-                        : key === 'lastModify'
-                        ? 'Last Modify'
-                        : key}
+                          ? 'Tag'
+                          : key == 'learningPath'
+                            ? 'Learning Path '
+                            : key === 'createDate'
+                              ? 'Create Date'
+                              : key === 'lastModify'
+                                ? 'Last Modify'
+                                : key}
                       : {String(value)}
                     </span>
                     <button

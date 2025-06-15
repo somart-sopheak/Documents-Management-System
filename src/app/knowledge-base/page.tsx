@@ -1,13 +1,13 @@
 // app/knowledge-base/page.tsx
 'use client'
 
-import AdminDocumentManagement from '@/components/knowledgeBase/admin/AdminKnowledgeBase'
-import AdminNavBar from '@/components/navbar/admin/AdminNavBar'
-import UserNavBar from '@/components/navbar/user/UserNavBar'
 import { useSidebar } from '@/context/SidebarContext'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { useAuth, UserRole } from '../../context/AuthContext'
+import AdminDocumentManagement from '@/components/knowledgeBase/admin/AdminKnowledgeBase'
+import AdminNavBar from '@/components/navbar/admin/AdminNavBar'
+import UserNavBar from '@/components/navbar/user/UserNavBar'
 
 export default function KnowledgeBasePage() {
   const { user, logout, isLoading } = useAuth()

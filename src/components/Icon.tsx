@@ -1,4 +1,11 @@
-import { BsFiletypeDoc, BsFiletypeDocx, BsFiletypePdf, BsFiletypePpt, BsFiletypePptx, BsFiletypeTxt } from 'react-icons/bs'
+import {
+  BsFiletypeDoc,
+  BsFiletypeDocx,
+  BsFiletypePdf,
+  BsFiletypePpt,
+  BsFiletypePptx,
+  BsFiletypeTxt,
+} from 'react-icons/bs'
 import { CiBookmark, CiSettings } from 'react-icons/ci'
 import { FaPlus } from 'react-icons/fa6'
 import { GoArrowRight, GoQuestion, GoSidebarCollapse, GoSidebarExpand } from 'react-icons/go'

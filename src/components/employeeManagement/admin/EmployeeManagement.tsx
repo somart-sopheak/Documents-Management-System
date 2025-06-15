@@ -69,7 +69,7 @@ const AdminEmployeeManagement = () => {
       ],
     },
   ]
-  const [selectedEmployees, setSelectedEmployees] = useState<Set<number>>(new Set())
+  const [selectedEmployees] = useState<Set<number>>(new Set())
 
   const filteredEmployees = employees.filter((employee) => {
     // Search by name
@@ -165,6 +165,7 @@ const AdminEmployeeManagement = () => {
           name: formData.name,
           gmail: formData.gmail,
           phone: formData.phone,
+          img: formData.img,
           role: formData.role,
           position: formData.position,
           status: formData.status.toLowerCase() === 'active' ? 'active' : 'inactive',
@@ -322,12 +323,12 @@ const AdminEmployeeManagement = () => {
                       {key === 'category'
                         ? 'Category'
                         : key === 'status'
-                        ? 'Status'
-                        : key === 'tag'
-                        ? 'Tag'
-                        : key === 'lastModify'
-                        ? 'Last Modify'
-                        : key}
+                          ? 'Status'
+                          : key === 'tag'
+                            ? 'Tag'
+                            : key === 'lastModify'
+                              ? 'Last Modify'
+                              : key}
                       : {String(value)}
                     </span>
                     <button

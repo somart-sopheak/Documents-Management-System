@@ -42,9 +42,6 @@ type Props = {
   editData?: RoleModalData | null
 }
 
-type PermissionModuleKey = (typeof permissionModuleKeys)[number]
-type ReportModuleKey = (typeof reportModuleKeys)[number]
-
 export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = null }: Props) {
   const [formData, setFormData] = useState<RoleModalData>(
     editData || {
@@ -56,14 +53,20 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
       permissions: permissionModuleData,
       reports: reportModuleData,
       accessible: {
-        ...permissionModuleKeys.reduce((acc, key) => {
-          acc[key] = []
-          return acc
-        }, {} as Record<string, string[]>),
-        ...reportModuleKeys.reduce((acc, key) => {
-          acc[key] = []
-          return acc
-        }, {} as Record<string, string[]>),
+        ...permissionModuleKeys.reduce(
+          (acc, key) => {
+            acc[key] = []
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
+        ...reportModuleKeys.reduce(
+          (acc, key) => {
+            acc[key] = []
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
       },
     }
   )
@@ -205,14 +208,20 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
         permissions: permissionModuleData,
         reports: reportModuleData,
         accessible: {
-          ...permissionModuleKeys.reduce((acc, key) => {
-            acc[key] = []
-            return acc
-          }, {} as Record<string, string[]>),
-          ...reportModuleKeys.reduce((acc, key) => {
-            acc[key] = []
-            return acc
-          }, {} as Record<string, string[]>),
+          ...permissionModuleKeys.reduce(
+            (acc, key) => {
+              acc[key] = []
+              return acc
+            },
+            {} as Record<string, string[]>
+          ),
+          ...reportModuleKeys.reduce(
+            (acc, key) => {
+              acc[key] = []
+              return acc
+            },
+            {} as Record<string, string[]>
+          ),
         },
       })
     }
@@ -221,10 +230,13 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
   const toggleModule = (moduleKey: string) => {
     setExpandedModules((prev) => {
       // If opening a new one, close others
-      const newState = Object.keys(prev).reduce((acc, key) => {
-        acc[key] = key === moduleKey ? !prev[key] : false
-        return acc
-      }, {} as Record<string, boolean>)
+      const newState = Object.keys(prev).reduce(
+        (acc, key) => {
+          acc[key] = key === moduleKey ? !prev[key] : false
+          return acc
+        },
+        {} as Record<string, boolean>
+      )
 
       // Only scroll if we're expanding
       if (!prev[moduleKey]) {
@@ -245,14 +257,17 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
       const updatedSection = { ...prev[section] }
       const keys = section === 'permissions' ? permissionModuleKeys : reportModuleKeys
       keys.forEach((moduleKey) => {
-        const module = updatedSection[moduleKey]
+        const moduleData = updatedSection[moduleKey]
         updatedSection[moduleKey] = {
           ...module,
           module: checked,
-          permission: Object.keys(module.permission).reduce((acc, key) => {
-            acc[key] = checked
-            return acc
-          }, {} as Record<string, boolean>),
+          permission: Object.keys(moduleData.permission).reduce(
+            (acc, key) => {
+              acc[key] = checked
+              return acc
+            },
+            {} as Record<string, boolean>
+          ),
         }
       })
       return {
@@ -268,13 +283,16 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
     section: S
   ) => {
     setFormData((prev) => {
-      const moduleData = section === 'permissions' ? permissionModuleData : reportModuleData
-      const currentModule = prev[section][moduleKey as keyof typeof moduleData]
+      // Type assertion since we know moduleKey exists in the section
+      const currentModule = prev[section][moduleKey as keyof (typeof prev)[typeof section]]
 
-      const updatedPermission = Object.keys(currentModule.permission).reduce((acc, key) => {
-        acc[key] = checked
-        return acc
-      }, {} as Record<string, boolean>)
+      const updatedPermission = Object.keys(currentModule.permission).reduce(
+        (acc, key) => {
+          acc[key] = checked
+          return acc
+        },
+        {} as Record<string, boolean>
+      )
 
       return {
         ...prev,
@@ -366,12 +384,6 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = 
       contentReport: false,
     })
     clearForm()
-    onClose()
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    onSubmit(formData) // Pass whether we're editing
     onClose()
   }
 

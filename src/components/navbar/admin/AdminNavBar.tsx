@@ -5,7 +5,7 @@ import NavItem from '@/components/NavItem'
 import { useAuth } from '@/context/AuthContext'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 type HeaderProps = {
@@ -19,7 +19,6 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
   const { user } = useAuth()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
-  const router = useRouter()
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {

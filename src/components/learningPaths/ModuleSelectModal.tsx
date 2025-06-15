@@ -1,29 +1,29 @@
 // components/ModuleSelectionModal.tsx
 'use client'
 
-import { ContentBlock } from '@/utils/module'
+import { Course } from '@/utils/ModuleType'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
-type Module = {
-  id: number
-  name: string
-  category: string
-  status: number
-  create_date: string
-  tag: string[]
-  learning_path: number[]
-  description: string
-  last_modify: string
-  content: ContentBlock[]
-}
+// type Module = {
+//   id: number
+//   name: string
+//   category: string
+//   status: number
+//   create_date: string
+//   tag: string[]
+//   learning_path: number[]
+//   description: string
+//   last_modify: string
+//   content: ContentBlock[]
+// }
 
 type ModuleSelectionModalProps = {
   isOpen: boolean
   onClose: () => void
-  moduleData: Module[]
-  selectedModules: Module[]
-  onSubmit: (selectedModules: Module[]) => void
+  moduleData: Course[]
+  selectedModules: Course[]
+  onSubmit: (selectedModules: Course[]) => void
 }
 
 export default function ModuleSelectionModal({
@@ -34,13 +34,13 @@ export default function ModuleSelectionModal({
   onSubmit,
 }: ModuleSelectionModalProps) {
   const [searchTerm, setSearchTerm] = useState('')
-  const [localSelected, setLocalSelected] = useState<Module[]>(selectedModules)
+  const [localSelected, setLocalSelected] = useState<Course[]>(selectedModules)
 
   const filteredModules = moduleData.filter((mod) =>
-    mod.name.toLowerCase().includes(searchTerm.toLowerCase())
+    mod.title.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
-  const toggleSelect = (module: Module) => {
+  const toggleSelect = (module: Course) => {
     if (localSelected.some((m) => m.id === module.id)) {
       setLocalSelected(localSelected.filter((m) => m.id !== module.id))
     } else {
@@ -84,7 +84,7 @@ export default function ModuleSelectionModal({
                 localSelected.some((m) => m.id === module.id) ? 'bg-blue-50 text-blue-800' : ''
               }`}
             >
-              {module.name}
+              {module.title}
             </div>
           ))}
         </div>

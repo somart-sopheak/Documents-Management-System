@@ -1,0 +1,50 @@
+# DMX Module File v1.0
+module: Python for Data Science
+author: Data Education Team
+created: 2023-11-15
+
+[header level=1]
+Introduction to Python for Data Science
+
+[paragraph]
+Python has become the lingua franca of data science due to its simplicity and powerful ecosystem of libraries. This module will introduce you to the essential tools and techniques.
+
+[header level=2]
+Key Libraries
+
+[list type=unordered]
+- NumPy: Fundamental package for numerical computing
+- Pandas: Data structures and analysis tools
+- Matplotlib: Comprehensive 2D plotting
+- Scikit-learn: Machine learning in Python
+
+[header level=2]
+Basic Example
+
+[code language=python]
+import pandas as pd
+
+data = pd.read_csv('dataset.csv')
+print(data.head())
+
+[header level=2]
+Quick Quiz
+
+[mcq question="Which library is primarily used for data manipulation in Python?"]
+* NumPy
+* Pandas [correct]
+* Matplotlib
+* TensorFlow
+
+[true_false statement="Python is considered a high-performance language for numerical computing." correct=false]
+While Python is versatile, for pure numerical computing, languages like C++ or Fortran often outperform Python. Python's strength lies in its ecosystem and ease of use.
+
+[header level=2]
+Data Visualization Example
+
+[code_question prompt="Create a simple line plot using matplotlib that shows the values [1, 3, 2, 4] on the y-axis."]
+```starter
+import matplotlib.pyplot as plt
+
+y_values = [1, 3, 2, 4]
+# Your code here

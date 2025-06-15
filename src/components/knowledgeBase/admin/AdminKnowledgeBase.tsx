@@ -1,22 +1,31 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
 import { documentsData } from '@/data/SampleData'
 import { getTagClass } from '@/utils/TagUtils'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import UploadDocumentModal from '../UploadDocumentModal'
+import ConfirmDialog from '@/components/DeleteConfirmationDialog'
 
 type Document = {
   id: number
-  name: string
-  Category: string
-  tag: string[]
-  status: number
+  title: string
+  category: string
+  status: string
+  tags: string[]
+  file: File | string
+  description: string
   last_modify: string
 }
-
-const documentData: Document[] = documentsData
-
+const documentData: Document[] = documentsData.map((doc) => ({
+  id: doc.id,
+  title: doc.title,
+  category: doc.category,
+  status: doc.status,
+  tags: doc.tags,
+  file: '',
+  last_modify: doc.last_modify,
+  description: doc.description,
+}))
 type FilterConfig = {
   key: string
   label: string
@@ -33,6 +42,21 @@ const AdminDocumentManagement = () => {
     null
   )
   const [documents, setDocuments] = useState<Document[]>(documentData)
+  const [editingDocument, setEditingDocument] = useState<Document | null>(null)
+  const [showConfirmDialog, setShowConfirmDialog] = useState<{
+    isOpen: boolean
+    docId: number | null
+  }>({
+    isOpen: false,
+    docId: null,
+  })
+  const [activeDropdown, setActiveDropdown] = useState<{
+    type: 'tag' | 'actions'
+    id: number
+  } | null>(null)
+  // Refs for dropdown containers
+  const tagDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
+  const actionsDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
 
   const filterConfig: FilterConfig[] = [
     {
@@ -83,6 +107,34 @@ const AdminDocumentManagement = () => {
     },
   ]
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      let isOutside = true
+
+      // Check if click is inside any dropdown
+      for (const ref of [
+        ...tagDropdownRefs.current.values(),
+        ...actionsDropdownRefs.current.values(),
+      ]) {
+        if (ref && ref.contains(target)) {
+          isOutside = false
+          break
+        }
+      }
+
+      // Close dropdown if click is outside
+      if (isOutside && activeDropdown) {
+        setActiveDropdown(null)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [activeDropdown])
+
   // Filter handlers
   const handleApplyFilter = (filters: Record<string, unknown>) => {
     setActiveFilters(filters)
@@ -97,22 +149,23 @@ const AdminDocumentManagement = () => {
 
   const filteredDocuments = documents.filter((doc) => {
     // Search by name
-    if (searchTerm && !doc.name.toLowerCase().includes(searchTerm.toLowerCase())) return false
+    if (searchTerm && !doc.title.toLowerCase().includes(searchTerm.toLowerCase())) return false
 
     // Category filter
     if (activeFilters.category && activeFilters.category !== 'All') {
-      if (doc.Category.toLowerCase() !== String(activeFilters.category).toLowerCase()) return false
+      if (doc.category.toLowerCase() !== String(activeFilters.category).toLowerCase()) return false
     }
 
     // Tag filter
     if (activeFilters.tag && activeFilters.tag !== 'All') {
-      if (!doc.tag.includes(String(activeFilters.tag))) return false
+      if (!doc.tags.includes(String(activeFilters.tag))) return false
     }
 
     // Status filter
     if (activeFilters.status && activeFilters.status !== 'All') {
       const isActive = activeFilters.status === 'Active'
-      if ((isActive && doc.status !== 1) || (!isActive && doc.status !== 0)) return false
+      if ((isActive && doc.status !== 'active') || (!isActive && doc.status !== 'inactive'))
+        return false
     }
 
     // Last Modify filter
@@ -163,40 +216,71 @@ const AdminDocumentManagement = () => {
   const toggleStatus = (docId: number) => {
     setDocuments((prevDocuments) =>
       prevDocuments.map((document) =>
-        document.id === docId ? { ...document, status: document.status === 1 ? 0 : 1 } : document
+        document.id === docId
+          ? { ...document, status: document.status === 'active' ? 'inactive' : 'active' }
+          : document
       )
     )
   }
 
   const handleAction = (docId: number, action: 'view' | 'edit' | 'delete') => {
-    console.log(`Action ${action} on document ${docId}`)
+    const document = documents.find((doc) => doc.id === docId)
+    if (!document) return
+
+    if (action === 'edit') {
+      setEditingDocument(document)
+      setIsModalOpen(true)
+    } else if (action === 'delete') {
+      setShowConfirmDialog({ isOpen: true, docId })
+    } else if (action === 'view') {
+      console.log('Viewing document:', document)
+      // You can implement view logic here
+    }
   }
 
-  const handleUpload = (documentData: {
-    name: string
+  const handleUpload = (newDocument: {
+    title: string
     category: string
-    status: 'active' | 'inactive'
+    status: string
     tags: string[]
-    file: File | null
+    file: string | File
     description: string
   }) => {
-    // Create a new document object
-    const newDocument: Document = {
-      id: documents.length + 1,
-      name: documentData.name,
-      Category: documentData.category,
-      tag: documentData.tags,
-      status: documentData.status === 'active' ? 1 : 0,
-      last_modify: new Date().toISOString().split('T')[0], // Today's date in YYYY-MM-DD format
+    if (editingDocument) {
+      // Update existing document
+      setDocuments((prev) =>
+        prev.map((doc) =>
+          doc.id === editingDocument.id
+            ? {
+                ...doc,
+                title: newDocument.title,
+                category: newDocument.category,
+                status: newDocument.status,
+                tags: newDocument.tags,
+                file: newDocument.file,
+                description: newDocument.description,
+                last_modify: new Date().toISOString().split('T')[0],
+              }
+            : doc
+        )
+      )
+      setEditingDocument(null) // Clear editing state
+    } else {
+      // Add new document
+      const documentToAdd: Document = {
+        id: documents.length + 1,
+        title: newDocument.title,
+        category: newDocument.category,
+        status: newDocument.status,
+        tags: newDocument.tags,
+        file: newDocument.file,
+        description: newDocument.description,
+        last_modify: new Date().toISOString().split('T')[0],
+      }
+      setDocuments([...documents, documentToAdd])
     }
 
-    // Add to documents state
-    setDocuments([...documents, newDocument])
-
-    if (documentData.file) {
-      console.log('Uploading file:', documentData.file.name)
-      // Add your file upload logic here
-    }
+    setIsModalOpen(false)
   }
 
   return (
@@ -273,9 +357,12 @@ const AdminDocumentManagement = () => {
             {isModalOpen && (
               <UploadDocumentModal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                onClose={() => {
+                  setIsModalOpen(false)
+                  setEditingDocument(null)
+                }}
                 onUpload={handleUpload}
-                title="Upload New Document"
+                editData={editingDocument} // Pass editing data
               />
             )}
           </div>
@@ -295,12 +382,12 @@ const AdminDocumentManagement = () => {
                       {key === 'category'
                         ? 'Category'
                         : key === 'status'
-                        ? 'Status'
-                        : key === 'tag'
-                        ? 'Tag'
-                        : key === 'lastModify'
-                        ? 'Last Modify'
-                        : key}
+                          ? 'Status'
+                          : key === 'tag'
+                            ? 'Tag'
+                            : key === 'lastModify'
+                              ? 'Last Modify'
+                              : key}
                       : {String(value)}
                     </span>
                     <button
@@ -365,75 +452,96 @@ const AdminDocumentManagement = () => {
                       type="checkbox"
                       checked={selectedDocuments.has(document.id)}
                       onChange={(e) => handleSelectDocument(document.id, e.target.checked)}
-                      aria-label={`Select ${document.name} document`}
-                      title={`Select ${document.name} document`}
+                      aria-label={`Select ${document.title} document`}
+                      title={`Select ${document.title} document`}
                     />
                   </td>
                   <td className="px-2 py-3 w-fit">{document.id}</td>
-                  <td className="px-2 py-3">{document.name}</td>
+                  <td className="px-2 py-3">{document.title}</td>
                   <td
                     className={`px-2 py-3 text-center w-fit ${
-                      document.Category === 'frontend' ? 'text-[#1F77B4]' : 'text-[#FF7F0E]'
+                      document.category === 'frontend' ? 'text-[#1F77B4]' : 'text-[#FF7F0E]'
                     }`}
                   >
-                    {document.Category}
+                    {document.category}
                   </td>
                   <td className="px-2 py-3 text-center w-fit">
                     <div className="relative group inline-block">
                       <button
                         type="button"
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown?.id === document.id && activeDropdown.type === 'tag'
+                              ? null
+                              : { type: 'tag', id: document.id }
+                          )
+                        }
                         className="flex items-center justify-between rounded px-2 py-1 bg-white text-[#6B7280] text-sm gap-3 mx-auto"
-                        aria-label={`View tags for ${document.name} document`}
-                        title={`View tags for ${document.name} document`}
+                        aria-label={`View tags for ${document.title} document`}
+                        title={`View tags for ${document.title} document`}
                       >
-                        <span>{document.tag.length}</span>
-                        {document.tag.length > 0 && (
-                          <span className="transition-transform duration-200 group-hover:rotate-180">
+                        <span>{document.tags.length}</span>
+                        {document.tags.length > 0 && (
+                          <span
+                            className={`transition-transform duration-200 ${
+                              activeDropdown?.id === document.id && activeDropdown?.type === 'tag'
+                                ? 'rotate-180'
+                                : ''
+                            }`}
+                          >
                             {<icon.chevronDown />}
                           </span>
                         )}
                       </button>
-                      <div className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-[#E5E7EB] z-10 hidden group-hover:block">
-                        <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2 px-2">
-                          {document.tag.length > 0 ? (
-                            document.tag.map((tag, index) => {
-                              const tagClass = getTagClass(tag)
-                              return (
-                                <li key={index}>
-                                  <span className={`tag-badge ${tagClass}`}>{tag}</span>
-                                </li>
-                              )
-                            })
-                          ) : (
-                            <span className="text-gray-400 italic">No tag</span>
-                          )}
-                        </ul>
-                        <a
-                          href="#"
-                          className="flex items-center p-3 text-sm font-medium text-blue-600 border-t border-gray-200 rounded-b-lg bg-gray-50 hover:bg-gray-100 hover:underline"
+                      {activeDropdown?.type === 'tag' && activeDropdown.id === document.id && (
+                        <div
+                          ref={(el) => {
+                            if (el) tagDropdownRefs.current.set(document.id, el)
+                            else tagDropdownRefs.current.delete(document.id)
+                          }}
+                          className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-[#E5E7EB] z-10"
                         >
-                          <svg
-                            className="w-4 h-4 me-2"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 20 18"
+                          <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2 px-2">
+                            {document.tags.length > 0 ? (
+                              document.tags.map((tag, index) => {
+                                const tagClass = getTagClass(tag)
+                                return (
+                                  <li key={index}>
+                                    <span className={`tag-badge ${tagClass}`}>{tag}</span>
+                                  </li>
+                                )
+                              })
+                            ) : (
+                              <span className="text-gray-400 italic">No tag</span>
+                            )}
+                          </ul>
+                          <a
+                            href="#"
+                            className="flex items-center p-3 text-sm font-medium text-blue-600 border-t border-gray-200 rounded-b-lg bg-gray-50 hover:bg-gray-100 hover:underline"
                           >
-                            <path d="M6.5 9a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM8 10H5a5.006 5.006 0 0 0-5 5v2a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2a5.006 5.006 0 0 0-5-5Zm11-3h-2V5a1 1 0 0 0-2 0v2h-2a1 1 0 1 0 0 2h2v2a1 1 0 0 0 2 0V9h2a1 1 0 1 0 0-2Z" />
-                          </svg>
-                          Add new tag
-                        </a>
-                      </div>
+                            <svg
+                              className="w-4 h-4 me-2"
+                              aria-hidden="true"
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="currentColor"
+                              viewBox="0 0 20 18"
+                            >
+                              <path d="M6.5 9a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM8 10H5a5.006 5.006 0 0 0-5 5v2a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2a5.006 5.006 0 0 0-5-5Zm11-3h-2V5a1 1 0 0 0-2 0v2h-2a1 1 0 1 0 0 2h2v2a1 1 0 0 0 2 0V9h2a1 1 0 1 0 0-2Z" />
+                            </svg>
+                            Add new tag
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </td>
                   <td className="px-2 py-3 text-center w-fit">
                     <div className="flex items-center justify-center">
                       <input
                         type="checkbox"
-                        checked={document.status === 1}
+                        checked={document.status === 'active'}
                         onChange={() => toggleStatus(document.id)}
                         className="sr-only peer"
-                        aria-label={`Toggle status for ${document.name} document`}
+                        aria-label={`Toggle status for ${document.title} document`}
                       />
                       <div
                         className={`
@@ -442,7 +550,7 @@ const AdminDocumentManagement = () => {
                           after:rounded-full after:w-5 after:h-5 after:transition-all
                           peer-checked:after:translate-x-6 cursor-pointer border-2
                           ${
-                            document.status === 1
+                            document.status === 'active'
                               ? 'bg-[#DCFCE7] border-[#15803D] after:bg-[#15803D]'
                               : 'bg-[#FEE2E2] border-[#B91C1C] after:bg-[#B91C1C]'
                           }
@@ -456,79 +564,94 @@ const AdminDocumentManagement = () => {
                     <div className="relative group inline-block">
                       <button
                         type="button"
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown?.id === document.id && activeDropdown.type === 'actions'
+                              ? null
+                              : { type: 'actions', id: document.id }
+                          )
+                        }
                         className="flex items-center justify-center rounded px-2 py-1 bg-white text-[#6B7280] text-sm"
-                        aria-label={`Actions for ${document.name} document`}
-                        title={`Actions for ${document.name} document`}
+                        aria-label={`Actions for ${document.title} document`}
+                        title={`Actions for ${document.title} document`}
                       >
                         {<icon.actionIcon />}
                       </button>
-                      <div className="absolute right-0 mt-1 w-max bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-10 hidden group-hover:block">
-                        <div className="py-1">
-                          <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                            onClick={() => handleAction(document.id, 'view')}
-                          >
-                            <svg
-                              className="w-4 h-4 mr-2"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+                      {activeDropdown?.type === 'actions' && activeDropdown.id === document.id && (
+                        <div
+                          ref={(el) => {
+                            if (el) actionsDropdownRefs.current.set(document.id, el)
+                            else actionsDropdownRefs.current.delete(document.id)
+                          }}
+                          className="absolute right-0 mt-1 w-max bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-10"
+                        >
+                          <div className="py-1">
+                            <button
+                              className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              onClick={() => handleAction(document.id, 'view')}
                             >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                              />
-                            </svg>
-                            View
-                          </button>
-                          <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                            onClick={() => handleAction(document.id, 'edit')}
-                          >
-                            <svg
-                              className="w-4 h-4 mr-2"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+                              <svg
+                                className="w-4 h-4 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                                />
+                              </svg>
+                              View
+                            </button>
+                            <button
+                              className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                              onClick={() => handleAction(document.id, 'edit')}
                             >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                              />
-                            </svg>
-                            Edit
-                          </button>
-                          <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
-                            onClick={() => handleAction(document.id, 'delete')}
-                          >
-                            <svg
-                              className="w-4 h-4 mr-2"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+                              <svg
+                                className="w-4 h-4 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                              </svg>
+                              Edit
+                            </button>
+                            <button
+                              className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                              onClick={() => handleAction(document.id, 'delete')}
                             >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
-                            Delete
-                          </button>
+                              <svg
+                                className="w-4 h-4 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                              </svg>
+                              Delete
+                            </button>
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -587,6 +710,21 @@ const AdminDocumentManagement = () => {
           </div>
         </div>
       </div>
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showConfirmDialog.isOpen}
+        title="Delete Document"
+        message={`Are you sure you want to delete "${documents.find((d) => d.id === showConfirmDialog.docId)?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={() => {
+          if (showConfirmDialog.docId !== null) {
+            setDocuments((prev) => prev.filter((doc) => doc.id !== showConfirmDialog.docId))
+          }
+          setShowConfirmDialog({ isOpen: false, docId: null })
+        }}
+        onCancel={() => setShowConfirmDialog({ isOpen: false, docId: null })}
+      />
     </div>
   )
 }
