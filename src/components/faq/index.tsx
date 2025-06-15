@@ -8,8 +8,8 @@ import { MdKeyboardArrowDown, MdKeyboardArrowUp } from 'react-icons/md'
 export interface Question {
   id: string
   question: string
-  answer: string
   updatedDaysAgo: number
+  answer: string
 }
 
 interface Props {
@@ -74,7 +74,7 @@ const FAQ: React.FC<Props> = ({ allQuestions, popularQuestions }) => {
 }
 
 interface QuestionItemProps {
-  question: any
+  question: Question
   toggleQuestion: (v: string) => void
   isExpanded: boolean
 }

@@ -76,6 +76,7 @@ export const useModuleCheckboxes = ({ initialData }: UseModuleCheckboxesProps) =
     setData((prev) => {
       const updated = { ...prev }
       Object.keys(modules).forEach((moduleKey) => {
+        // eslint-disable-next-line @next/next/no-assign-module-variable
         const module = updated[moduleKey]
         updated[moduleKey] = {
           ...module,

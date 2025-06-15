@@ -8,7 +8,8 @@
       {
         "ignore": [
           "-moz-appearance",
-          "scrollbar-width"
+          "scrollbar-width",
+          "-webkit-text-size-adjust"
         ]
       }
     ],

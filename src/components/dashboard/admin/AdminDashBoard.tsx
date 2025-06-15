@@ -10,7 +10,7 @@ import { ActionCard } from './ActionCard'
 import { StatusCard } from './StatusCard'
 
 const UserEngagement = () => {
-  const myData = {
+  const userData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
       {
@@ -28,11 +28,11 @@ const UserEngagement = () => {
     ],
   }
 
-  return <ChartComponent title="User Engagement" type="bar" data={myData} yAxisStepSize={20} />
+  return <ChartComponent title="User Engagement" type="bar" data={userData} yAxisStepSize={20} />
 }
 
 const CompletedCourseRate = () => {
-  const myData = {
+  const courseData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
       {
@@ -45,7 +45,12 @@ const CompletedCourseRate = () => {
   }
 
   return (
-    <ChartComponent title="Completed Course Rate" type="line" data={myData} yAxisStepSize={20} />
+    <ChartComponent
+      title="Completed Course Rate"
+      type="line"
+      data={courseData}
+      yAxisStepSize={20}
+    />
   )
 }
 
@@ -53,14 +58,12 @@ const handleEmployeeAdd = () => {}
 
 const handleUploadDoc = () => {}
 
-const handleCreateTask = () => {}
-
 const handleCreatePath = () => {}
 
 function AdminDashboard() {
   const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState(false)
   const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false)
-  const [isCreateTaskModalOpen, setIsCreateTaskModalOpen] = useState(false)
+  // const [setIsCreateTaskModalOpen] = useState(false)
   const [isCreatePathModalOpen, setIsCreatePathModalOpen] = useState(false)
   return (
     <div className="w-full h-fit my-5 px-10 flex flex-col gap-3">
@@ -105,7 +108,8 @@ function AdminDashboard() {
         <ActionCard
           title="Manage Tasks"
           createAction="Create Task"
-          onClick={() => setIsCreateTaskModalOpen(true)}
+          onClick={() => console.log('Hello')}
+          // onClick={() => setIsCreateTaskModalOpen(true)}
           viewAction="View All Tasks"
           viewLink="/admin/users"
           labelIcon={<icon.taskManagement color="#9333EA" />}
@@ -119,7 +123,7 @@ function AdminDashboard() {
           labelIcon={<icon.pathManagement color="#16A34A" />}
         />
       </div>
-      <div className="flex flex-row w-full gap-3">
+      <div className="flex flex-row w-full gap-3 ">
         <UserEngagement />
         <CompletedCourseRate />
       </div>

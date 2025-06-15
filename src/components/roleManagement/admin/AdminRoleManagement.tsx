@@ -9,7 +9,6 @@ import {
   reportModuleData,
   reportModuleKeys,
   roleData,
-  userData,
 } from '@/data/SampleData'
 import { useEffect, useRef, useState } from 'react'
 import CreateRoleModal, { RoleModalData } from '../CreateRoleModal'
@@ -49,8 +48,16 @@ interface CollapsibleMenuProps {
   singleExpanded?: boolean
 }
 
+type FilterValues = {
+  name?: string
+  memberCount?: number
+  accessibleModules?: number
+  status?: string
+  lastModify?: string
+}
+
 const RoleManagement = () => {
-  const [filters, setFilters] = useState<Record<string, any>>({})
+  const [filters, setFilters] = useState<FilterValues>({})
   const [searchQuery, setSearchQuery] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('Admin')
@@ -69,7 +76,6 @@ const RoleManagement = () => {
   const membersDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
   const actionsDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
 
-  const users = userData
   const tabOptions = ['Admin', 'Learner']
   const typeMap: Record<string, Role['class']> = {
     Admin: 'admin',
@@ -163,7 +169,7 @@ const RoleManagement = () => {
   }, [activeDropdown])
 
   // Filter Handlers
-  const applyFilters = (newFilters: Record<string, any>) => {
+  const applyFilters = (newFilters: FilterValues) => {
     setFilters(newFilters)
   }
 
@@ -211,7 +217,11 @@ const RoleManagement = () => {
 
   const selectRole = (roleId: number, checked: boolean) => {
     const updatedSelection = new Set(selectedRoleIds)
-    checked ? updatedSelection.add(roleId) : updatedSelection.delete(roleId)
+    if (checked) {
+      updatedSelection.add(roleId)
+    } else {
+      updatedSelection.delete(roleId)
+    }
     setSelectedRoleIds(updatedSelection)
   }
 
@@ -225,21 +235,27 @@ const RoleManagement = () => {
       class: formData.class as Role['class'],
       accessible: {
         // Include all permission modules
-        ...Object.keys(permissionModuleData).reduce((acc, key) => {
-          const perms = Object.entries(formData.permissions[key].permission)
-            .filter(([, enabled]) => enabled)
-            .map(([permKey]) => permKey)
-          acc[key] = perms // Always include, even if empty
-          return acc
-        }, {} as Record<string, string[]>),
+        ...Object.keys(permissionModuleData).reduce(
+          (acc, key) => {
+            const perms = Object.entries(formData.permissions[key].permission)
+              .filter(([, enabled]) => enabled)
+              .map(([permKey]) => permKey)
+            acc[key] = perms // Always include, even if empty
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
         // Include all report modules
-        ...Object.keys(reportModuleData).reduce((acc, key) => {
-          const perms = Object.entries(formData.reports[key].permission)
-            .filter(([, enabled]) => enabled)
-            .map(([permKey]) => permKey)
-          acc[key] = perms // Always include, even if empty
-          return acc
-        }, {} as Record<string, string[]>),
+        ...Object.keys(reportModuleData).reduce(
+          (acc, key) => {
+            const perms = Object.entries(formData.reports[key].permission)
+              .filter(([, enabled]) => enabled)
+              .map(([permKey]) => permKey)
+            acc[key] = perms // Always include, even if empty
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
       },
       member: formData.member,
       status: formData.status as Role['status'],
@@ -307,50 +323,62 @@ const RoleManagement = () => {
             description: '',
             status: role.status,
             accessible: role.accessible,
-            permissions: permissionModuleKeys.reduce((acc, key) => {
-              const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
-              const modulePerms = permissionModuleData[key].permission
-              const updatedPermission = Object.keys(modulePerms).reduce((permAcc, permKey) => {
-                permAcc[permKey] = accessiblePerms.includes(permKey)
-                return permAcc
-              }, {} as Record<string, boolean>)
+            permissions: permissionModuleKeys.reduce(
+              (acc, key) => {
+                const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
+                const modulePerms = permissionModuleData[key].permission
+                const updatedPermission = Object.keys(modulePerms).reduce(
+                  (permAcc, permKey) => {
+                    permAcc[permKey] = accessiblePerms.includes(permKey)
+                    return permAcc
+                  },
+                  {} as Record<string, boolean>
+                )
 
-              const allChecked = Object.keys(updatedPermission).every(
-                (permKey) => updatedPermission[permKey]
-              )
-              const someChecked = Object.keys(updatedPermission).some(
-                (permKey) => updatedPermission[permKey]
-              )
-              const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
+                const allChecked = Object.keys(updatedPermission).every(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const someChecked = Object.keys(updatedPermission).some(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
 
-              acc[key] = {
-                module: moduleState,
-                permission: updatedPermission,
-              }
-              return acc
-            }, {} as Record<string, Permission>),
-            reports: reportModuleKeys.reduce((acc, key) => {
-              const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
-              const modulePerms = reportModuleData[key].permission
-              const updatedPermission = Object.keys(modulePerms).reduce((permAcc, permKey) => {
-                permAcc[permKey] = accessiblePerms.includes(permKey)
-                return permAcc
-              }, {} as Record<string, boolean>)
+                acc[key] = {
+                  module: moduleState,
+                  permission: updatedPermission,
+                }
+                return acc
+              },
+              {} as Record<string, Permission>
+            ),
+            reports: reportModuleKeys.reduce(
+              (acc, key) => {
+                const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
+                const modulePerms = reportModuleData[key].permission
+                const updatedPermission = Object.keys(modulePerms).reduce(
+                  (permAcc, permKey) => {
+                    permAcc[permKey] = accessiblePerms.includes(permKey)
+                    return permAcc
+                  },
+                  {} as Record<string, boolean>
+                )
 
-              const allChecked = Object.keys(updatedPermission).every(
-                (permKey) => updatedPermission[permKey]
-              )
-              const someChecked = Object.keys(updatedPermission).some(
-                (permKey) => updatedPermission[permKey]
-              )
-              const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
+                const allChecked = Object.keys(updatedPermission).every(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const someChecked = Object.keys(updatedPermission).some(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
 
-              acc[key] = {
-                module: moduleState,
-                permission: updatedPermission,
-              }
-              return acc
-            }, {} as Record<string, Permission>),
+                acc[key] = {
+                  module: moduleState,
+                  permission: updatedPermission,
+                }
+                return acc
+              },
+              {} as Record<string, Permission>
+            ),
           }
         : null
     )
@@ -381,10 +409,11 @@ const RoleManagement = () => {
       case 'view':
         viewRole(roleId)
         break
-      case 'edit':
+      case 'edit': {
         const role = roles.find((r) => r.id === roleId)
         if (role) openModal(role)
         break
+      }
       case 'delete':
         deleteRole(roleId)
         break
@@ -535,8 +564,11 @@ const RoleManagement = () => {
           {Object.keys(filters).length > 0 && (
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <span className="text-sm text-gray-600 font-medium">Active Filters:</span>
-              {Object.entries(filters).map(([key, value]) => {
+              {(
+                Object.entries(filters) as Array<[keyof FilterValues, string | number | undefined]>
+              ).map(([key, value]) => {
                 if (!value || value === 'All' || value === 0 || value === '') return null
+
                 return (
                   <div
                     key={key}
@@ -648,12 +680,12 @@ const RoleManagement = () => {
                         <span>
                           {
                             Object.entries(role.accessible).filter(
-                              ([_, value]) => Array.isArray(value) && value.length > 0
+                              ([value]) => Array.isArray(value) && value.length > 0
                             ).length
                           }
                         </span>
                         {Object.entries(role.accessible).some(
-                          ([_, value]) => Array.isArray(value) && value.length > 0
+                          ([value]) => Array.isArray(value) && value.length > 0
                         ) && <icon.chevronDown />}
                       </button>
                       {activeDropdown?.type === 'accessible' && activeDropdown.id === role.id && (

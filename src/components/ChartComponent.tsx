@@ -18,7 +18,14 @@ type ChartType = 'bar' | 'line'
 interface ChartProps {
   title: string
   type: ChartType
-  data: any // Replace with a more specific type if possible
+  data: {
+    labels: string[]
+    datasets: {
+      data: number[]
+      backgroundColor?: string
+      borderColor?: string
+    }[]
+  }
   yAxisStepSize?: number
 }
 
@@ -46,7 +53,7 @@ const ChartComponent = ({ title, type, data, yAxisStepSize = 10 }: ChartProps) =
               },
             },
           }}
-          style={{ width: '100%', height: '100%' }}
+          style={{ width: '95%', height: '95%' }}
         />
       </div>
     </div>

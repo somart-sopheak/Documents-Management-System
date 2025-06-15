@@ -276,7 +276,7 @@ interface CodeModalProps {
   setQuestionText: (text: string) => void
   codeSnippet: string
   setCodeSnippet: (snippet: string) => void
-  language: 'javascript' | 'python' | 'dart' | 'typescript' | 'php'
+  language: string
   setLanguage: (language: 'javascript' | 'python' | 'dart' | 'typescript' | 'php') => void
   correctAnswer: string
   setCorrectAnswer: (answer: string) => void
