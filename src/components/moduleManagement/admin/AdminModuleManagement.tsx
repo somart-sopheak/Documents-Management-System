@@ -1,3 +1,4 @@
+import ConfirmDialog from '@/components/DeleteConfirmationDialog'
 import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
 import NotFoundResult from '@/components/NotFoundResult'
@@ -28,12 +29,20 @@ const AdminModuleManagement = () => {
   const [expandedModules, setExpandedModules] = useState<number | null>(null)
   const router = useRouter()
 
-  const courses: Course[] = moduleData
+  const [courses, setCourses] = useState<Course[]>(moduleData)
   const tabs = ['Published', 'Draft', 'Archived']
 
   const [isHovered, setIsHovered] = useState(false)
   const dropdownRef = useRef<HTMLButtonElement>(null)
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 })
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null)
+  const [showConfirmDialog, setShowConfirmDialog] = useState<{
+    isOpen: boolean
+    courseId: number | null
+  }>({
+    isOpen: false,
+    courseId: null,
+  })
 
   useEffect(() => {
     if (isHovered && dropdownRef.current) {
@@ -125,6 +134,7 @@ const AdminModuleManagement = () => {
       ],
     },
   ]
+
   const filteredModules = useMemo(() => {
     return courses.filter((course) => {
       // Tab-based status filter
@@ -258,6 +268,63 @@ const AdminModuleManagement = () => {
         return 'bg-[#FF7F0E]'
       default:
         return 'bg-gray-300'
+    }
+  }
+
+  const handleCourseCreate = (newCourse: Course) => {
+    if (editingCourse) {
+      setCourses((prev) =>
+        prev.map((c) =>
+          c.id === editingCourse.id
+            ? {
+                ...c,
+                title: newCourse.title,
+                category: newCourse.category,
+                status: newCourse.status,
+                tags: newCourse.tags,
+                file: newCourse.file,
+                description: newCourse.description,
+                learning_path: newCourse.learning_path,
+                quiz: newCourse.quiz,
+                create_date: newCourse.create_date,
+                last_modify: new Date().toISOString(),
+              }
+            : c
+        )
+      )
+      setEditingCourse(null)
+    } else {
+      const courseToAdd: Course = {
+        id: Math.max(0, ...courses.map((c) => c.id)) + 1,
+        title: newCourse.title,
+        category: newCourse.category,
+        status: newCourse.status,
+        tags: newCourse.tags,
+        file: newCourse.file,
+        description: newCourse.description,
+        learning_path: newCourse.learning_path,
+        quiz: newCourse.quiz,
+        create_date: new Date().toISOString(),
+        last_modify: new Date().toISOString(),
+      }
+      setCourses([...courses, courseToAdd])
+    }
+
+    setIsModalOpen(false)
+  }
+
+  const handleAction = (courseId: number, action: 'view' | 'edit' | 'delete') => {
+    const course = courses.find((c) => c.id === courseId)
+    if (!course) return
+
+    if (action === 'edit') {
+      setEditingCourse(course)
+      setIsModalOpen(true)
+    } else if (action === 'delete') {
+      setShowConfirmDialog({ isOpen: true, courseId })
+    } else if (action === 'view') {
+      console.log('Viewing document:', course)
+      // You can implement view logic here
     }
   }
 
@@ -420,7 +487,6 @@ const AdminModuleManagement = () => {
           </div>
         </div>
       </div>
-
       {/* Module List */}
       <div className="space-y-2 mt-4">
         {filteredModules.length > 0 ? (
@@ -564,14 +630,18 @@ const AdminModuleManagement = () => {
                           </button>
                           <button
                             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                            onClick={() => {
-                              // setSelectedModule(module) // Set the selected module for edit
-                              setIsModalOpen(true)
-                            }}
+                            // onClick={() => {
+                            //   // setSelectedModule(module) // Set the selected module for edit
+                            //   setIsModalOpen(true)
+                            // }}
+                            onClick={() => handleAction(module.id, 'edit')}
                           >
                             Edit
                           </button>
-                          <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                          <button
+                            className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                            onClick={() => handleAction(module.id, 'delete')}
+                          >
                             Delete
                           </button>
                         </div>
@@ -586,10 +656,32 @@ const AdminModuleManagement = () => {
           <NotFoundResult text="No learning paths found!" />
         )}
       </div>
-      <CreateCourseModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSubmit={() => console.log('hello')}
+
+      {isModalOpen && (
+        <CreateCourseModal
+          isOpen={isModalOpen}
+          onClose={() => {
+            setIsModalOpen(false)
+            setEditingCourse(null)
+          }}
+          onSubmit={handleCourseCreate}
+          editData={editingCourse}
+        />
+      )}
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showConfirmDialog.isOpen}
+        title="Delete Document"
+        message={`Are you sure you want to delete "${courses.find((c) => c.id === showConfirmDialog.courseId)?.title}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={() => {
+          if (showConfirmDialog.courseId !== null) {
+            setCourses((prev) => prev.filter((course) => course.id !== showConfirmDialog.courseId))
+          }
+          setShowConfirmDialog({ isOpen: false, courseId: null })
+        }}
+        onCancel={() => setShowConfirmDialog({ isOpen: false, courseId: null })}
       />
     </div>
   )
