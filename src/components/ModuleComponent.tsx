@@ -2,14 +2,14 @@
 
 import {
   CodeBlock,
-  CodeInterpretationBlock,
+  CodeQuestionBlock,
   HeaderBlock,
   ListBlock,
   MCQBlock,
   ParagraphBlock,
   TableBlock,
   TrueFalseBlock,
-} from '@/utils/module'
+} from '@/utils/ModuleType'
 import React, { JSX } from 'react'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { nightOwl } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -25,8 +25,8 @@ export const HeaderRenderer: React.FC<{ block: HeaderBlock }> = ({ block }) => {
           block.level === 1
             ? 'text-2xl border-b focus:ring-2 focus:ring-blue-300'
             : block.level === 2
-            ? 'text-xl'
-            : 'text-lg'
+              ? 'text-xl'
+              : 'text-lg'
         }
         hover:text-gray-700 focus:outline-none 
         mb-6  pb-3
@@ -176,7 +176,7 @@ export const TrueFalseRenderer: React.FC<{ block: TrueFalseBlock }> = ({ block }
 )
 
 // Code Interpretation Renderer
-export const CodeQuestionRenderer: React.FC<{ block: CodeInterpretationBlock }> = ({ block }) => {
+export const CodeQuestionRenderer: React.FC<{ block: CodeQuestionBlock }> = ({ block }) => {
   const language = block.language || 'Unknown'
   return (
     <div className="border border-gray-200 p-6 rounded-lg bg-white my-6 shadow-md hover:shadow-lg transition-shadow duration-200">

@@ -1,11 +1,16 @@
 'use client'
 
+import CreateEmployeeModal from '@/components/employeeManagement/CreateEmployeeModal'
 import { icon } from '@/components/Icon'
-import { ReactNode } from 'react'
+import UploadDocumentModal from '@/components/knowledgeBase/UploadDocumentModal'
+import CreateLearningPathModal from '@/components/learningPaths/CreateLearningPathModal'
+import { useState } from 'react'
 import ChartComponent from '../../ChartComponent'
+import { ActionCard } from './ActionCard'
+import { StatusCard } from './StatusCard'
 
 const UserEngagement = () => {
-  const myData = {
+  const userData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
       {
@@ -23,11 +28,11 @@ const UserEngagement = () => {
     ],
   }
 
-  return <ChartComponent title="User Engagement" type="bar" data={myData} yAxisStepSize={20} />
+  return <ChartComponent title="User Engagement" type="bar" data={userData} yAxisStepSize={20} />
 }
 
 const CompletedCourseRate = () => {
-  const myData = {
+  const courseData = {
     labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     datasets: [
       {
@@ -40,28 +45,43 @@ const CompletedCourseRate = () => {
   }
 
   return (
-    <ChartComponent title="Completed Course Rate" type="line" data={myData} yAxisStepSize={20} />
+    <ChartComponent
+      title="Completed Course Rate"
+      type="line"
+      data={courseData}
+      yAxisStepSize={20}
+    />
   )
 }
 
+const handleEmployeeAdd = () => {}
+
+const handleUploadDoc = () => {}
+
+const handleCreatePath = () => {}
+
 function AdminDashboard() {
+  const [isAddEmployeeModalOpen, setIsAddEmployeeModalOpen] = useState(false)
+  const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false)
+  // const [setIsCreateTaskModalOpen] = useState(false)
+  const [isCreatePathModalOpen, setIsCreatePathModalOpen] = useState(false)
   return (
     <div className="w-full h-fit my-5 px-10 flex flex-col gap-3">
       <h2 className="text-3xl text-black font-bold my-3">Dashboard</h2>
       <div className="flex flex-row w-full gap-3">
-        <StatCard
+        <StatusCard
           title="Total Users"
           subtitle="Active users"
           value="142"
           color="bg-blue-100 text-blue-800"
         />
-        <StatCard
+        <StatusCard
           title="Total Documents"
           subtitle="Documents available"
           value="28"
           color="bg-amber-100 text-amber-800"
         />
-        <StatCard
+        <StatusCard
           title="Active Learning Path"
           subtitle="Path available"
           value="20"
@@ -72,23 +92,24 @@ function AdminDashboard() {
         <ActionCard
           title="Manage Users"
           createAction="Add User"
-          onClick={() => console.log('Create user clicked')}
+          onClick={() => setIsAddEmployeeModalOpen(true)}
           viewAction="View All Users"
-          viewLink="/admin/users"
+          viewLink="/employee-management"
           labelIcon={<icon.userManagement color="#2563EB" />}
         />
         <ActionCard
           title="Manage Documents"
           createAction="Upload"
-          onClick={() => console.log('Create user clicked')}
+          onClick={() => setIsUploadDocModalOpen(true)}
           viewAction="View All Documents"
-          viewLink="/admin/users"
+          viewLink="/knowledge-base"
           labelIcon={<icon.documentManagement color="#EA580C" />}
         />
         <ActionCard
           title="Manage Tasks"
           createAction="Create Task"
-          onClick={() => console.log('Create user clicked')}
+          onClick={() => console.log('Hello')}
+          // onClick={() => setIsCreateTaskModalOpen(true)}
           viewAction="View All Tasks"
           viewLink="/admin/users"
           labelIcon={<icon.taskManagement color="#9333EA" />}
@@ -96,89 +117,31 @@ function AdminDashboard() {
         <ActionCard
           title="Manage Paths"
           createAction="Create Path"
-          onClick={() => console.log('Create user clicked')}
+          onClick={() => setIsCreatePathModalOpen(true)}
           viewAction="View All Paths"
-          viewLink="/admin/users"
+          viewLink="/learning-path"
           labelIcon={<icon.pathManagement color="#16A34A" />}
         />
       </div>
-      <div className="flex flex-row w-full gap-3">
+      <div className="flex flex-row w-full gap-3 ">
         <UserEngagement />
         <CompletedCourseRate />
       </div>
-    </div>
-  )
-}
-
-type StatCardProps = {
-  title: string
-  subtitle?: string // Optional subtitle
-  value: string
-  color: string // e.g., "bg-blue-50 text-blue-500"
-}
-
-export function StatCard({ title, subtitle, value, color }: StatCardProps) {
-  return (
-    <div className="bg-white py-6 px-8 rounded-lg shadow-sm hover:shadow-lg border border-gray-300 w-full h-full flex flex-col justify-center items-center transition-transform duration-200 hover:scale-105">
-      <div className="flex justify-between items-center w-full">
-        <div>
-          <h2 className="text-xl font-semibold text-black">{title}</h2>
-          {subtitle && <p className="text-sm text-gray-500 mt-2">{subtitle}</p>}
-        </div>
-        <div
-          className={`w-14 h-14 ${color} rounded-full flex items-center justify-center font-bold text-lg`}
-        >
-          {value}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-type ActionCardProps = {
-  title: string
-  createAction: ReactNode
-  onClick: () => void
-  viewAction: ReactNode
-  viewLink: string
-  labelIcon: ReactNode
-}
-
-export function ActionCard({
-  title,
-  createAction,
-  onClick,
-  viewAction,
-  viewLink,
-  labelIcon,
-}: ActionCardProps) {
-  return (
-    <div className="bg-white py-6 px-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-lg  transition-transform duration-200 hover:scale-105 not-last:duration-200 w-full h-full flex flex-col justify-between">
-      <div className="flex justify-between items-center">
-        <div className="font-semibold text-gray-800">{title}</div>
-        <div className="flex flex-row items-center justify-center rounded-lg text-3xl w-10 h-10">
-          {labelIcon}
-        </div>
-      </div>
-
-      <div className="flex gap-3 mt-4 flex-col text-[#2563EB]">
-        <div className="flex flex-row items-center gap-3 text-lg">
-          <span className="text-2xl">
-            <icon.addIcon />
-          </span>
-          <a href="#" onClick={onClick} className="hover:underline">
-            {createAction}
-          </a>
-        </div>
-        <div className="flex flex-row items-center gap-3">
-          <span className="text-2xl">
-            <icon.rightArrow />
-          </span>
-          <a href={viewLink} className="hover:underline">
-            {viewAction}
-          </a>
-        </div>
-      </div>
+      <CreateEmployeeModal
+        isOpen={isAddEmployeeModalOpen}
+        onClose={() => setIsAddEmployeeModalOpen(false)}
+        onSubmit={handleEmployeeAdd}
+      />
+      <UploadDocumentModal
+        isOpen={isUploadDocModalOpen}
+        onClose={() => setIsUploadDocModalOpen(false)}
+        onUpload={handleUploadDoc}
+      />
+      <CreateLearningPathModal
+        isOpen={isCreatePathModalOpen}
+        onClose={() => setIsCreatePathModalOpen(false)}
+        onSubmit={handleCreatePath}
+      />
     </div>
   )
 }

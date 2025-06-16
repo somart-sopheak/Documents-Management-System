@@ -1,22 +1,30 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
+'use client'
+
 import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
-import { roleData, userData } from '@/data/SampleData'
-import Image from 'next/image'
-import { useRef, useState } from 'react'
+import {
+  Permission,
+  permissionModuleData,
+  permissionModuleKeys,
+  reportModuleData,
+  reportModuleKeys,
+  roleData,
+} from '@/data/SampleData'
+import { useEffect, useRef, useState } from 'react'
 import CreateRoleModal, { RoleModalData } from '../CreateRoleModal'
 
 // Type Definitions
-type Role = {
+interface Role {
   id: number
   name: string
-  accessible: number
-  member: number
-  status: 'Active' | 'Inactive'
+  class: string
+  accessible: Record<string, string[] | undefined>
+  member: string[]
+  status: string
   lastModify: string
 }
 
-type FilterConfig = {
+interface FilterConfig {
   key: string
   label: string
   type: 'dropdown' | 'number'
@@ -24,15 +32,15 @@ type FilterConfig = {
   options?: Array<{ value: string | number; label: string }>
 }
 
-type MenuItem = {
+interface MenuItem {
   id: string
   title: string
   hasSubmenu: boolean
   submenuItems?: Array<{ title: string }>
 }
 
-type CollapsibleMenuProps = {
-  menuItems?: MenuItem[]
+interface CollapsibleMenuProps {
+  menuItems: MenuItem[]
   title?: string
   className?: string
   onItemClick?: (item: MenuItem, subItem: { title: string } | null) => void
@@ -40,23 +48,44 @@ type CollapsibleMenuProps = {
   singleExpanded?: boolean
 }
 
-const AdminRoleManagement = () => {
-  const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({})
-  const [searchTerm, setSearchTerm] = useState('')
+type FilterValues = {
+  name?: string
+  memberCount?: number
+  accessibleModules?: number
+  status?: string
+  lastModify?: string
+}
+
+const RoleManagement = () => {
+  const [filters, setFilters] = useState<FilterValues>({})
+  const [searchQuery, setSearchQuery] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('Admin')
   const filterRef = useRef<{ resetFilters: () => void; resetSingleFilter: (key: string) => void }>(
     null
   )
-  const [openDropdown, setOpenDropdown] = useState<number | null>(null)
-  const [roles, setRoles] = useState(roleData)
-  const users = userData
-  const tabs = ['Admin', 'Leaner']
+  const [roles, setRoles] = useState<Role[]>(roleData)
+  const [selectedRoleIds, setSelectedRoleIds] = useState<Set<number>>(new Set())
+  const [editingRole, setEditingRole] = useState<RoleModalData | null>(null)
+  const [activeDropdown, setActiveDropdown] = useState<{
+    type: 'accessible' | 'members' | 'actions'
+    id: number
+  } | null>(null)
+  // Refs for dropdown containers
+  const accessibleDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
+  const membersDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
+  const actionsDropdownRefs = useRef<Map<number, HTMLDivElement>>(new Map())
+
+  const tabOptions = ['Admin', 'Learner']
+  const typeMap: Record<string, Role['class']> = {
+    Admin: 'admin',
+    Learner: 'learner',
+  }
 
   const filterConfig: FilterConfig[] = [
     {
-      key: 'role',
-      label: 'Role',
+      key: 'name',
+      label: 'Role Name',
       type: 'dropdown',
       defaultValue: 'All',
       options: [
@@ -68,14 +97,14 @@ const AdminRoleManagement = () => {
       ],
     },
     {
-      key: 'member',
-      label: 'Member',
+      key: 'memberCount',
+      label: 'Members',
       type: 'number',
       defaultValue: 0,
     },
     {
-      key: 'accessible',
-      label: 'Accessible',
+      key: 'accessibleModules',
+      label: 'Accessible Modules',
       type: 'number',
       defaultValue: 0,
     },
@@ -92,7 +121,7 @@ const AdminRoleManagement = () => {
     },
     {
       key: 'lastModify',
-      label: 'Last Modify',
+      label: 'Last Modified',
       type: 'dropdown',
       defaultValue: 'Today',
       options: [
@@ -104,65 +133,70 @@ const AdminRoleManagement = () => {
     },
   ]
 
-  // Filter handlers
-  const handleApplyFilter = (filters: Record<string, unknown>) => {
-    setActiveFilters(filters)
+  useEffect(() => {
+    if (editingRole) {
+      console.log('Editing Role:', editingRole)
+    }
+  }, [editingRole])
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      let isOutside = true
+
+      // Check if click is inside any dropdown
+      for (const ref of [
+        ...accessibleDropdownRefs.current.values(),
+        ...membersDropdownRefs.current.values(),
+        ...actionsDropdownRefs.current.values(),
+      ]) {
+        if (ref && ref.contains(target)) {
+          isOutside = false
+          break
+        }
+      }
+
+      // Close dropdown if click is outside
+      if (isOutside && activeDropdown) {
+        setActiveDropdown(null)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [activeDropdown])
+
+  // Filter Handlers
+  const applyFilters = (newFilters: FilterValues) => {
+    setFilters(newFilters)
   }
 
-  const handleClearAll = () => {
-    setActiveFilters({})
-    if (filterRef.current) {
-      filterRef.current.resetFilters()
-    }
+  const clearFilters = () => {
+    setFilters({})
+    filterRef.current?.resetFilters()
   }
 
   const filteredRoles = roles.filter((role) => {
-    // Search filter
-    if (searchTerm && !role.name.toLowerCase().includes(searchTerm.toLowerCase())) {
-      return false
-    }
-    // Role filter
-    if (activeFilters.role && activeFilters.role !== 'All' && role.name !== activeFilters.role) {
-      return false
-    }
-
-    // Member filter
+    const currentType = typeMap[activeTab]
+    if (currentType && role.class !== currentType) return false
+    if (searchQuery && !role.name.toLowerCase().includes(searchQuery.toLowerCase())) return false
+    if (filters.name && filters.name !== 'All' && role.name !== filters.name) return false
+    if (filters.memberCount && role.member.length !== Number(filters.memberCount)) return false
     if (
-      activeFilters.member !== undefined &&
-      activeFilters.member !== '' &&
-      role.member !== Number(activeFilters.member)
-    ) {
+      filters.accessibleModules &&
+      Object.keys(role.accessible).length !== Number(filters.accessibleModules)
+    )
       return false
-    }
+    if (filters.status && filters.status !== 'All' && role.status !== filters.status) return false
 
-    // Accessible filter
-    if (
-      activeFilters.accessible !== undefined &&
-      activeFilters.accessible !== '' &&
-      role.accessible !== Number(activeFilters.accessible)
-    ) {
-      return false
-    }
+    if (filters.lastModify && filters.lastModify !== 'Today') {
+      const currentDate = new Date().setHours(0, 0, 0, 0)
+      const roleModifiedDate = new Date(role.lastModify).setHours(0, 0, 0, 0)
+      const diffDays = Math.ceil((currentDate - roleModifiedDate) / (1000 * 60 * 60 * 24))
 
-    // Status filter
-    if (
-      activeFilters.status &&
-      activeFilters.status !== 'All' &&
-      role.status !== activeFilters.status
-    ) {
-      return false
-    }
-
-    // Last modify filter
-    if (activeFilters.lastModify && activeFilters.lastModify !== 'Today') {
-      const currentDate = new Date()
-      currentDate.setHours(0, 0, 0, 0) // Normalize to midnight
-      const roleModifyDate = new Date(role.lastModify)
-      roleModifyDate.setHours(0, 0, 0, 0) // Normalize to midnight
-      const diffTime = currentDate.getTime() - roleModifyDate.getTime()
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
-
-      switch (activeFilters.lastModify) {
+      switch (filters.lastModify) {
         case 'Yesterday':
           return diffDays === 1
         case 'Last Week':
@@ -173,54 +207,74 @@ const AdminRoleManagement = () => {
           return true
       }
     }
-
     return true
   })
 
-  const [selectedRoles, setSelectedRoles] = useState<Set<number>>(new Set())
-
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      // Select all roles
-      const allRoleIds = new Set(roles.map((role) => role.id))
-      setSelectedRoles(allRoleIds)
-    } else {
-      // Deselect all roles
-      setSelectedRoles(new Set())
-    }
+  // Selection Handlers
+  const selectAllRoles = (checked: boolean) => {
+    setSelectedRoleIds(checked ? new Set(roles.map((role) => role.id)) : new Set())
   }
 
-  const handleSelectRole = (roleId: number, checked: boolean) => {
-    const newSelectedRoles = new Set(selectedRoles)
+  const selectRole = (roleId: number, checked: boolean) => {
+    const updatedSelection = new Set(selectedRoleIds)
     if (checked) {
-      newSelectedRoles.add(roleId)
+      updatedSelection.add(roleId)
     } else {
-      newSelectedRoles.delete(roleId)
+      updatedSelection.delete(roleId)
     }
-    setSelectedRoles(newSelectedRoles)
+    setSelectedRoleIds(updatedSelection)
   }
 
+  // Role Management Handlers
   const handleRoleSubmit = (formData: RoleModalData) => {
-    setRoles((prevRoles) => [
-      ...prevRoles,
-      {
-        id: prevRoles.length + 1,
-        name: formData.roleName,
-        accessible: Object.values(formData.permissions).filter((p) => p.module === true).length,
-        member: formData.member.length,
-        status: formData.status ? 'Active' : 'Inactive',
-        lastModify: new Date().toISOString().split('T')[0],
+    const newRole: Role = {
+      id: editingRole
+        ? roles.find((r) => r.name === editingRole.roleName)?.id || roles.length + 1
+        : roles.length + 1,
+      name: formData.roleName,
+      class: formData.class as Role['class'],
+      accessible: {
+        // Include all permission modules
+        ...Object.keys(permissionModuleData).reduce(
+          (acc, key) => {
+            const perms = Object.entries(formData.permissions[key].permission)
+              .filter(([, enabled]) => enabled)
+              .map(([permKey]) => permKey)
+            acc[key] = perms // Always include, even if empty
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
+        // Include all report modules
+        ...Object.keys(reportModuleData).reduce(
+          (acc, key) => {
+            const perms = Object.entries(formData.reports[key].permission)
+              .filter(([, enabled]) => enabled)
+              .map(([permKey]) => permKey)
+            acc[key] = perms // Always include, even if empty
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
       },
-    ])
+      member: formData.member,
+      status: formData.status as Role['status'],
+      lastModify: new Date().toISOString().split('T')[0],
+    }
+
+    setRoles((prev) =>
+      editingRole
+        ? prev.map((role) => (role.name === editingRole.roleName ? newRole : role))
+        : [...prev, newRole]
+    )
+
     setIsModalOpen(false)
+    setEditingRole(null)
   }
 
-  const isAllSelected = selectedRoles.size === roles.length && roles.length > 0
-  const isIndeterminate = selectedRoles.size > 0 && selectedRoles.size < roles.length
-
-  const toggleStatus = (roleId: number) => {
-    setRoles((prevRoles) =>
-      prevRoles.map((role) =>
+  const toggleRoleStatus = (roleId: number) => {
+    setRoles((prev) =>
+      prev.map((role) =>
         role.id === roleId
           ? { ...role, status: role.status === 'Active' ? 'Inactive' : 'Active' }
           : role
@@ -228,77 +282,180 @@ const AdminRoleManagement = () => {
     )
   }
 
-  const handleAccessibleChange = (roleId: number, newAccessible: string) => {
-    // Implement logic to update the accessible value for the role
-    console.log(`Updating role ${roleId} to accessible: ${newAccessible}`)
-    setOpenDropdown(null)
+  const deleteRole = (roleId: number) => {
+    if (confirm('Are you sure you want to delete this role?')) {
+      setRoles((prev) => prev.filter((role) => role.id !== roleId))
+      setSelectedRoleIds((prev) => {
+        const updated = new Set(prev)
+        updated.delete(roleId)
+        return updated
+      })
+    }
+  }
+
+  const viewRole = (roleId: number) => {
+    const role = roles.find((r) => r.id === roleId)
+    if (role) {
+      alert(
+        JSON.stringify(
+          {
+            Name: role.name,
+            Type: role.class,
+            AccessibleModules: role.accessible,
+            Members: role.member,
+            Status: role.status,
+            LastModified: role.lastModify,
+          },
+          null,
+          2
+        )
+      )
+    }
+  }
+
+  const openModal = (role?: Role) => {
+    setEditingRole(
+      role
+        ? {
+            roleName: role.name,
+            class: role.class,
+            member: role.member,
+            description: '',
+            status: role.status,
+            accessible: role.accessible,
+            permissions: permissionModuleKeys.reduce(
+              (acc, key) => {
+                const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
+                const modulePerms = permissionModuleData[key].permission
+                const updatedPermission = Object.keys(modulePerms).reduce(
+                  (permAcc, permKey) => {
+                    permAcc[permKey] = accessiblePerms.includes(permKey)
+                    return permAcc
+                  },
+                  {} as Record<string, boolean>
+                )
+
+                const allChecked = Object.keys(updatedPermission).every(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const someChecked = Object.keys(updatedPermission).some(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
+
+                acc[key] = {
+                  module: moduleState,
+                  permission: updatedPermission,
+                }
+                return acc
+              },
+              {} as Record<string, Permission>
+            ),
+            reports: reportModuleKeys.reduce(
+              (acc, key) => {
+                const accessiblePerms = role.accessible[key] || [] // Safe, as all modules are defined
+                const modulePerms = reportModuleData[key].permission
+                const updatedPermission = Object.keys(modulePerms).reduce(
+                  (permAcc, permKey) => {
+                    permAcc[permKey] = accessiblePerms.includes(permKey)
+                    return permAcc
+                  },
+                  {} as Record<string, boolean>
+                )
+
+                const allChecked = Object.keys(updatedPermission).every(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const someChecked = Object.keys(updatedPermission).some(
+                  (permKey) => updatedPermission[permKey]
+                )
+                const moduleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
+
+                acc[key] = {
+                  module: moduleState,
+                  permission: updatedPermission,
+                }
+                return acc
+              },
+              {} as Record<string, Permission>
+            ),
+          }
+        : null
+    )
+    setIsModalOpen(true)
+  }
+
+  const handleAccessibleChange = (roleId: number, module: string, permission: string) => {
+    setRoles((prev) =>
+      prev.map((role) => {
+        if (role.id !== roleId) return role
+        const currentPermissions = role.accessible[module] || []
+        let updatedPermissions: string[]
+        if (currentPermissions.includes(permission)) {
+          updatedPermissions = currentPermissions.filter((p) => p !== permission)
+        } else {
+          updatedPermissions = [...currentPermissions, permission]
+        }
+        const updatedAccessible = { ...role.accessible }
+        updatedAccessible[module] = updatedPermissions.length > 0 ? updatedPermissions : undefined
+        return { ...role, accessible: updatedAccessible }
+      })
+    )
+    setActiveDropdown(null)
   }
 
   const handleAction = (roleId: number, action: 'view' | 'edit' | 'delete') => {
-    console.log(`Action ${action} on role ${roleId}`)
-    // Implement your action logic here
+    switch (action) {
+      case 'view':
+        viewRole(roleId)
+        break
+      case 'edit': {
+        const role = roles.find((r) => r.id === roleId)
+        if (role) openModal(role)
+        break
+      }
+      case 'delete':
+        deleteRole(roleId)
+        break
+    }
+    setActiveDropdown(null)
   }
 
+  // Component: Collapsible Menu
   const CollapsibleMenu: React.FC<CollapsibleMenuProps> = ({
-    menuItems = [],
+    menuItems,
     title = 'Module',
     className = '',
     onItemClick = () => {},
     defaultExpanded = {},
     singleExpanded = false,
   }) => {
-    const [expandedSections, setExpandedSections] = useState(defaultExpanded)
+    const [expanded, setExpanded] = useState(defaultExpanded)
 
     const toggleSection = (section: string) => {
-      setExpandedSections((prev) => {
-        if (singleExpanded) {
-          if (prev[section]) {
-            return {}
-          } else {
-            return { [section]: true }
-          }
-        } else {
-          return {
-            ...prev,
-            [section]: !prev[section],
-          }
-        }
-      })
-    }
-
-    const handleItemClick = (item: MenuItem, subItem: { title: string } | null = null) => {
-      onItemClick?.(item, subItem)
+      setExpanded((prev) => ({
+        ...(singleExpanded ? {} : prev),
+        [section]: !prev[section],
+      }))
     }
 
     return (
-      <div
-        className={`w-80 bg-white rounded-lg shadow-lg overflow-hidden border border-gray-200 ${className}`}
-      >
-        {/* Header */}
-        <div className="sticky top-0 z-20 px-6 py-4 bg-gray-50 border-b border-gray-200">
+      <div className={`w-80 bg-white rounded-lg shadow-lg border border-gray-200 ${className}`}>
+        <div className="sticky top-0 px-6 py-4 bg-gray-50 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
         </div>
-
-        {/* Menu Items */}
         <div className="divide-y divide-gray-200">
           {menuItems.map((item) => (
             <div key={item.id} className="bg-white">
-              {/* Main Menu Item */}
               <button
-                onClick={() => {
-                  if (item.hasSubmenu) {
-                    toggleSection(item.id)
-                  } else {
-                    handleItemClick(item)
-                  }
-                }}
-                className="w-full px-6 py-3 text-sm text-left flex items-center justify-between hover:bg-gray-50 transition-colors duration-150"
+                onClick={() => (item.hasSubmenu ? toggleSection(item.id) : onItemClick(item, null))}
+                className="w-full px-6 py-3 text-sm text-left flex items-center justify-between hover:bg-gray-50"
               >
                 <span className="text-gray-700">{item.title}</span>
                 {item.hasSubmenu && (
                   <svg
-                    className={`w-3 h-3 text-gray-400 transition-transform duration-200 ${
-                      expandedSections[item.id] ? 'rotate-180' : ''
+                    className={`w-3 h-3 text-gray-400 transition-transform ${
+                      expanded[item.id] ? 'rotate-180' : ''
                     }`}
                     fill="none"
                     stroke="currentColor"
@@ -313,22 +470,20 @@ const AdminRoleManagement = () => {
                   </svg>
                 )}
               </button>
-
-              {/* Submenu Items */}
-              {item.hasSubmenu && expandedSections[item.id] && (
+              {item.hasSubmenu && expanded[item.id] && (
                 <div className="bg-gray-100">
-                  {item.submenuItems && item.submenuItems.length > 0 ? (
+                  {item.submenuItems?.length ? (
                     item.submenuItems.map((subItem, index) => (
                       <button
                         key={index}
-                        onClick={() => handleItemClick(item, subItem)}
-                        className="w-full text-left text-sm block px-12 py-3 text-gray-600 hover:text-gray-800 hover:bg-gray-100 transition-colors duration-150"
+                        onClick={() => onItemClick(item, subItem)}
+                        className="w-full text-left text-sm px-12 py-3 text-gray-600 hover:bg-gray-100"
                       >
                         {subItem.title}
                       </button>
                     ))
                   ) : (
-                    <div className="px-12 py-3 text-gray-400 text-sm">No items available</div>
+                    <div className="px-12 py-3 text-gray-400 text-sm">No permissions available</div>
                   )}
                 </div>
               )}
@@ -339,63 +494,59 @@ const AdminRoleManagement = () => {
     )
   }
 
+  const isAllSelected = selectedRoleIds.size === roles.length && roles.length > 0
+  const isIndeterminate = selectedRoleIds.size > 0 && selectedRoleIds.size < roles.length
+
   return (
-    <div className="w-full h-screen flex flex-col gap-3 text-[#6B7280] px-10">
+    <div className="w-full h-screen flex flex-col gap-3 text-gray-500 px-10">
       <div className="sticky top-0 z-10 pt-5">
         <h2 className="text-3xl text-black font-bold my-3">Role Management</h2>
-        {/* Search Section */}
         <div className="flex flex-col">
           <div className="flex flex-row w-full items-center gap-10">
             <div className="flex flex-row gap-2 flex-1">
-              {/* Search Field */}
-              <div className="flex items-center border border-[#E5E7EB] rounded-lg px-3 py-2 bg-white flex-1">
-                <span className="text-[#ABABAB] mr-2" aria-hidden="true">
-                  <svg
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </span>
-                <span className="h-6 border-l mx-2 border-[#ABABAB]" aria-hidden="true"></span>
+              <div className="flex items-center border border-gray-200 rounded-lg px-3 py-2 bg-white flex-1">
+                <svg
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span className="h-6 border-l mx-2 border-gray-400" />
                 <input
                   type="text"
                   id="search-roles"
-                  placeholder="Type a word for search"
-                  className="outline-none flex-1 bg-transparent placeholder:text-[#ABABAB] text-[#6B7280]"
-                  aria-label="Search roles"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search roles..."
+                  className="outline-none flex-1 bg-transparent placeholder:text-gray-400"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              {/* Add Filter Button */}
               <FilterComponent
-                ref={filterRef} // Attach the ref
+                ref={filterRef}
                 title="Filter Roles"
                 filterConfig={filterConfig}
-                onApplyFilter={handleApplyFilter}
-                activeFilters={activeFilters}
-                onClearAll={handleClearAll}
+                onApplyFilter={applyFilters}
+                activeFilters={filters}
+                onClearAll={clearFilters}
                 buttonText={
-                  Object.keys(activeFilters).length > 0
-                    ? `Filter (${Object.keys(activeFilters).length})`
+                  Object.keys(filters).length > 0
+                    ? `Filter (${Object.keys(filters).length})`
                     : 'Add Filter'
                 }
                 buttonIcon={icon.filterPlus}
                 buttonClassName={
-                  Object.keys(activeFilters).length > 0 ? 'ring-2 ring-blue-500 bg-blue-50' : ''
+                  Object.keys(filters).length > 0 ? 'ring-2 ring-blue-500 bg-blue-50' : ''
                 }
               />
             </div>
-            {/* Add Role Button */}
             <button
-              className="relative flex items-center justify-center gap-2 overflow-hidden bg-blue-600 px-4 py-2 rounded-md font-medium text-white transition-all duration-300 before:absolute before:inset-0 before:border-0 before:border-white before:duration-100 before:ease-linear hover:bg-white hover:text-blue-600 hover:shadow-md hover:shadow-blue-300 hover:before:border-[25px] group"
-              onClick={() => setIsModalOpen(true)} // This opens the modal
+              className="flex items-center gap-2 bg-blue-600 px-4 py-2 rounded-md text-white hover:bg-white hover:text-blue-600 hover:shadow-md"
+              onClick={() => openModal()}
             >
               <svg
                 width="20"
@@ -404,65 +555,44 @@ const AdminRoleManagement = () => {
                 stroke="currentColor"
                 strokeWidth="2"
                 viewBox="0 0 24 24"
-                className="relative z-10"
               >
                 <path d="M12 4v16m8-8H4" />
               </svg>
-              <span className="relative z-10">Add Role</span>
+              Add Role
             </button>
-
-            <CreateRoleModal
-              isOpen={isModalOpen}
-              onClose={() => setIsModalOpen(false)}
-              onSubmit={handleRoleSubmit}
-            />
           </div>
-          {/* Active Filters Display */}
-          {Object.keys(activeFilters).length > 0 && (
+          {Object.keys(filters).length > 0 && (
             <div className="flex flex-wrap items-center gap-2 mt-3">
               <span className="text-sm text-gray-600 font-medium">Active Filters:</span>
-              {Object.entries(activeFilters).map(([key, value]) => {
-                // Skip empty or default values
+              {(
+                Object.entries(filters) as Array<[keyof FilterValues, string | number | undefined]>
+              ).map(([key, value]) => {
                 if (!value || value === 'All' || value === 0 || value === '') return null
 
                 return (
                   <div
                     key={key}
-                    className="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium"
+                    className="flex items-center gap-1 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
                   >
                     <span>
-                      {key === 'role'
-                        ? 'Role'
-                        : key === 'status'
-                        ? 'Status'
-                        : key === 'member'
-                        ? 'Member'
-                        : key === 'accessible'
-                        ? 'Accessible'
-                        : key === 'lastModify'
-                        ? 'Last Modify'
-                        : key}
-                      : {String(value)}
+                      {filterConfig.find((f) => f.key === key)?.label}: {String(value)}
                     </span>
                     <button
                       onClick={() => {
-                        const newFilters = { ...activeFilters }
+                        const newFilters = { ...filters }
                         delete newFilters[key]
-                        setActiveFilters(newFilters)
-                        if (filterRef.current) {
-                          filterRef.current.resetSingleFilter(key)
-                        }
+                        setFilters(newFilters)
+                        filterRef.current?.resetSingleFilter(key)
                       }}
                       className="ml-1 text-blue-600 hover:text-blue-800"
-                      title={`Remove ${key} filter`}
                     >
-                      {<icon.closeSign />}
+                      <icon.closeSign />
                     </button>
                   </div>
                 )
               })}
               <button
-                onClick={handleClearAll}
+                onClick={clearFilters}
                 className="text-red-600 hover:text-red-800 text-sm font-medium ml-2"
               >
                 Clear All
@@ -471,14 +601,12 @@ const AdminRoleManagement = () => {
           )}
         </div>
       </div>
-
-      {/* Tabs for Status */}
-      <div className="flex flex-row gap-3 bg-[#e5e6e7] p-1.5 items-center w-fit rounded-md mt-3 text-sm">
-        {tabs.map((tab) => (
+      <div className="flex flex-row gap-3 bg-gray-200 p-1.5 items-center w-fit rounded-md mt-3 text-sm">
+        {tabOptions.map((tab) => (
           <span
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1 cursor-pointer rounded-md transition-colors ${
+            className={`px-4 py-1 cursor-pointer rounded-md ${
               activeTab === tab ? 'bg-white text-black' : 'hover:bg-white'
             }`}
           >
@@ -486,197 +614,170 @@ const AdminRoleManagement = () => {
           </span>
         ))}
       </div>
-      {/* Table Section */}
-      <div className="flex-1 overflow-y-auto p-4 bg-white rounded-lg mb-4 scrollbarHidden">
-        <div className="w-full h-full bg-white rounded-lg border border-[#E5E7EB]">
-          <table className="min-w-full text-left">
-            <thead>
-              <tr className="bg-[#F5F9FA] text-[#6B7280] text-sm">
-                <th className="py-3 px-2 text-center w-fit">
-                  <input
-                    type="checkbox"
-                    checked={isAllSelected}
-                    ref={(el) => {
-                      if (el) el.indeterminate = isIndeterminate
-                    }}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                    aria-label="Select all roles"
-                    title="Select all roles"
-                  />
-                </th>
-                <th className="px-2 py-3 w-fit">ID</th>
-                <th className="px-2 py-3">Role Name</th>
-                <th className="px-2 py-3 text-center w-fit">Accessible</th>
-                <th className="px-2 py-3 text-center w-fit">Member</th>
-                <th className="px-2 py-3 text-center w-fit">Status</th>
-                <th className="px-2 py-3 text-center w-fit">Last Modified</th>
-                <th className="px-2 py-3 text-center w-fit">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredRoles.map((role) => (
-                <tr className="border-t border-[#E5E7EB]" key={role.id}>
-                  <td className="py-3 px-2 text-center w-fit">
+      <div className="flex-1 overflow-y-auto p-4 bg-white rounded-lg mb-4">
+        <table className="min-w-full text-left border border-gray-200">
+          <thead>
+            <tr className="bg-gray-100 text-gray-500 text-sm">
+              <th className="py-3 px-2 text-center">
+                <input
+                  type="checkbox"
+                  checked={isAllSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = isIndeterminate
+                  }}
+                  onChange={(e) => selectAllRoles(e.target.checked)}
+                />
+              </th>
+              <th className="px-2 py-3">ID</th>
+              <th className="px-2 py-3">Role Name</th>
+              <th className="px-2 py-3 text-center">Accessible</th>
+              <th className="px-2 py-3 text-center">Members</th>
+              <th className="px-2 py-3 text-center">Status</th>
+              <th className="px-2 py-3 text-center">Last Modified</th>
+              <th className="px-2 py-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredRoles.map((role) => {
+              // Generate menuItems from role.accessible
+              const menuItems: MenuItem[] = Object.entries(role.accessible)
+                .filter(([, permissions]) => Array.isArray(permissions) && permissions.length > 0)
+                .map(([module, permissions]) => ({
+                  id: module,
+                  title: module
+                    .split('_')
+                    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                    .join(' '),
+                  hasSubmenu: true,
+                  submenuItems: permissions!.map((perm) => ({
+                    title: perm.charAt(0).toUpperCase() + perm.slice(1),
+                  })),
+                }))
+
+              return (
+                <tr key={role.id} className="border-t border-gray-200">
+                  <td className="py-3 px-2 text-center">
                     <input
                       type="checkbox"
-                      checked={selectedRoles.has(role.id)}
-                      onChange={(e) => handleSelectRole(role.id, e.target.checked)}
-                      aria-label={`Select ${role.name} role`}
-                      title={`Select ${role.name} role`}
+                      checked={selectedRoleIds.has(role.id)}
+                      onChange={(e) => selectRole(role.id, e.target.checked)}
                     />
                   </td>
-                  <td className="px-2 py-3 w-fit">{role.id}</td>
+                  <td className="px-2 py-3">{role.id}</td>
                   <td className="px-2 py-3">{role.name}</td>
-                  <td className="px-2 py-3 text-center w-fit">
+                  <td className="px-2 py-3 text-center">
                     <div className="relative group inline-block">
                       <button
-                        type="button"
-                        className="flex items-center justify-between rounded px-2 py-1 bg-white text-[#6B7280] text-sm gap-3 mx-auto"
-                        aria-label={`Accessible level for ${role.name} role`}
-                        title={`Accessible level for ${role.name} role`}
+                        className="flex items-center justify-between rounded px-2 py-1 bg-white text-sm gap-3 mx-auto"
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown?.id === role.id && activeDropdown.type === 'accessible'
+                              ? null
+                              : { type: 'accessible', id: role.id }
+                          )
+                        }
                       >
-                        <span>{role.accessible}</span>
-                        {role.accessible !== 0 && (
-                          <span className="transition-transform duration-200 group-hover:rotate-180">
-                            {<icon.chevronDown />}
-                          </span>
-                        )}
+                        <span>
+                          {
+                            Object.entries(role.accessible).filter(
+                              ([value]) => Array.isArray(value) && value.length > 0
+                            ).length
+                          }
+                        </span>
+                        {Object.entries(role.accessible).some(
+                          ([value]) => Array.isArray(value) && value.length > 0
+                        ) && <icon.chevronDown />}
                       </button>
-                      <div className="absolute left-1/2 -translate-x-1/2 mt-1 z-10 hidden group-hover:block">
-                        <CollapsibleMenu
-                          className="w-80 max-h-96 overflow-y-auto scrollbarHidden"
-                          title="Access Permissions"
-                          singleExpanded={true}
-                          defaultExpanded={{}}
-                          menuItems={[
-                            {
-                              id: 'user-management',
-                              title: 'User Management',
-                              hasSubmenu: true,
-                              submenuItems: [
-                                { title: 'Create Users' },
-                                { title: 'Edit Users' },
-                                { title: 'Delete Users' },
-                                { title: 'View Users' },
-                              ],
-                            },
-                            {
-                              id: 'role-management',
-                              title: 'Role Management',
-
-                              hasSubmenu: true,
-                              submenuItems: [
-                                { title: 'Create Roles' },
-                                { title: 'Edit Roles' },
-                                { title: 'Delete Roles' },
-                                { title: 'Assign Roles' },
-                              ],
-                            },
-                            {
-                              id: 'system-settings',
-                              title: 'System Settings',
-                              hasSubmenu: true,
-                              submenuItems: [
-                                { title: 'General Settings' },
-                                { title: 'Security Settings' },
-                                { title: 'Backup & Restore' },
-                              ],
-                            },
-                            {
-                              id: 'reports',
-                              title: 'Reports & Analytics',
-                              hasSubmenu: true,
-                              submenuItems: [
-                                { title: 'User Reports' },
-                                { title: 'Activity Logs' },
-                                { title: 'System Reports' },
-                              ],
-                            },
-                            {
-                              id: 'api-access',
-                              title: 'API Access',
-                              hasSubmenu: false,
-                            },
-                          ]}
-                          onItemClick={(item, subItem) => {
-                            if (subItem) {
-                              console.log(
-                                `Selected: ${item.title} -> ${subItem.title} for role ${role.id}`
-                              )
-                            } else {
-                              console.log(`Selected: ${item.title} for role ${role.id}`)
-                            }
-                            // Update the role's accessible permissions here
-                            handleAccessibleChange(
-                              role.id,
-                              subItem ? `${item.title}: ${subItem.title}` : item.title
-                            )
+                      {activeDropdown?.type === 'accessible' && activeDropdown.id === role.id && (
+                        <div
+                          ref={(el) => {
+                            if (el) accessibleDropdownRefs.current.set(role.id, el)
+                            else accessibleDropdownRefs.current.delete(role.id)
                           }}
-                        />
-                      </div>
+                          className="absolute left-1/2 -translate-x-1/2 mt-1 z-10"
+                        >
+                          <CollapsibleMenu
+                            className="w-80 max-h-96 overflow-y-auto"
+                            title="Access Permissions"
+                            singleExpanded={true}
+                            menuItems={
+                              menuItems.length > 0
+                                ? menuItems
+                                : [
+                                    {
+                                      id: 'no-access',
+                                      title: 'No Modules',
+                                      hasSubmenu: false,
+                                    },
+                                  ]
+                            }
+                            onItemClick={(item, subItem) => {
+                              if (subItem) {
+                                handleAccessibleChange(
+                                  role.id,
+                                  item.id,
+                                  subItem.title.toLowerCase()
+                                )
+                              }
+                            }}
+                          />
+                        </div>
+                      )}
                     </div>
                   </td>
-                  <td className="px-2 py-3 text-center w-fit">
+                  <td className="px-2 py-3 text-center">
                     <div className="relative group inline-block">
                       <button
-                        type="button"
-                        className="flex items-center justify-between rounded px-2 py-1 bg-white text-[#6B7280] text-sm gap-3 mx-auto"
-                        aria-label={`View members for ${role.name} role`}
-                        title={`View members for ${role.name} role`}
+                        className="flex items-center justify-between rounded px-2 py-1 bg-white text-sm gap-3 mx-auto"
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown?.id === role.id && activeDropdown.type === 'members'
+                              ? null
+                              : { type: 'members', id: role.id }
+                          )
+                        }
                       >
-                        <span>{role.member}</span>
-                        {role.member !== 0 && (
-                          <span className="transition-transform duration-200 group-hover:rotate-180">
-                            {<icon.chevronDown />}
-                          </span>
-                        )}
+                        <span>{role.member.length}</span>
+                        {role.member.length > 0 && <icon.chevronDown />}
                       </button>
-                      <div className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-[#E5E7EB] z-10 hidden group-hover:block">
-                        <ul className="h-48 py-2 overflow-y-auto text-gray-700">
-                          {users.map((user) => (
-                            <li key={user.id}>
-                              <a href="#" className="flex items-center px-4 py-2 hover:bg-gray-100">
-                                {user.img ? (
-                                  <Image
-                                    src={user.img}
-                                    alt={`${user.name} image`}
-                                    width={64}
-                                    height={64}
-                                    className="w-6 h-6 me-2 rounded-full"
-                                    priority
-                                  />
-                                ) : (
+                      {activeDropdown?.type === 'members' && activeDropdown.id === role.id && (
+                        <div
+                          ref={(el) => {
+                            if (el) membersDropdownRefs.current.set(role.id, el)
+                            else membersDropdownRefs.current.delete(role.id)
+                          }}
+                          className="absolute left-1/2 -translate-x-1/2 mt-1 w-60 bg-white rounded-lg shadow-sm border border-gray-200 z-10"
+                        >
+                          <ul className="h-48 py-2 overflow-y-auto text-gray-700">
+                            {role.member.map((member, index) => (
+                              <li key={index}>
+                                <a
+                                  href="#"
+                                  className="flex items-center px-4 py-2 hover:bg-gray-100"
+                                >
                                   <svg
                                     className="w-6 h-6 me-2 text-gray-400"
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
                                     fill="currentColor"
                                     viewBox="0 0 20 20"
                                   >
                                     <path d="M10 0a10 10 0 1 0 10 10A10.011 10.011 0 0 0 10 0Zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 13a8.949 8.949 0 0 1-4.951-1.488A3.987 3.987 0 0 1 9 13h2a3.987 3.987 0 0 1 3.951 3.512A8.949 8.949 0 0 1 10 18Z" />
                                   </svg>
-                                )}
-                                {user.name}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                        <a
-                          href="#"
-                          className="flex items-center p-3 text-sm font-medium text-blue-600 border-t border-gray-200 rounded-b-lg bg-gray-50 hover:bg-gray-100 hover:underline"
-                        >
-                          <svg
-                            className="w-4 h-4 me-2"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 20 18"
+                                  {member}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                          <a
+                            href="#"
+                            className="flex items-center p-3 text-sm font-medium text-blue-600 border-t border-gray-200 rounded-b-lg bg-gray-50 hover:bg-gray-100"
                           >
-                            <path d="M6.5 9a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM8 10H5a5.006 5.006 0 0 0-5 5v2a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2a5.006 5.006 0 0 0-5-5Zm11-3h-2V5a1 1 0 0 0-2 0v2h-2a1 1 0 1 0 0 2h2v2a1 1 0 0 0 2 0V9h2a1 1 0 1 0 0-2Z" />
-                          </svg>
-                          Add new user
-                        </a>
-                      </div>
+                            <svg className="w-4 h-4 me-2" fill="currentColor" viewBox="0 0 20 18">
+                              <path d="M6.5 9a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM8 10H5a5.006 5.006 0 0 0-5 5v2a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2a5.006 5.006 0 0 0-5-5Zm11-3h-2V5a1 1 0 0 0-2 0v2h-2a1 1 0 1 0 0 2h2v2a1 1 0 0 0 2 0V9h2a1 1 0 1 0 0-2Z" />
+                            </svg>
+                            Add new user
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </td>
                   <td className="px-2 py-3 text-center w-fit">
@@ -684,7 +785,7 @@ const AdminRoleManagement = () => {
                       <input
                         type="checkbox"
                         checked={role.status === 'Active'}
-                        onChange={() => toggleStatus(role.id)}
+                        onChange={() => toggleRoleStatus(role.id)}
                         className="sr-only peer"
                         aria-label={`Toggle status for ${role.name} role`}
                       />
@@ -700,25 +801,35 @@ const AdminRoleManagement = () => {
                         : 'bg-[#FEE2E2] border-[#B91C1C] after:bg-[#B91C1C]'
                     }
                   `}
-                        onClick={() => toggleStatus(role.id)}
+                        onClick={() => toggleRoleStatus(role.id)}
                       ></div>
                     </div>
                   </td>
-                  <td className="px-2 py-3 text-center w-fit">{role.lastModify}</td>
-                  <td className="px-2 py-3 text-center w-fit">
+                  <td className="px-2 py-3 text-center">{role.lastModify}</td>
+                  <td className="px-2 py-3 text-center">
                     <div className="relative group inline-block">
                       <button
-                        type="button"
-                        className="flex items-center justify-center rounded px-2 py-1 bg-white text-[#6B7280] text-sm"
-                        aria-label={`Actions for ${role.name} role`}
-                        title={`Actions for ${role.name} role`}
+                        className="flex items-center rounded px-2 py-1 bg-white text-gray-500"
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown?.id === role.id && activeDropdown.type === 'actions'
+                              ? null
+                              : { type: 'actions', id: role.id }
+                          )
+                        }
                       >
-                        {<icon.actionIcon />}
+                        <icon.actionIcon />
                       </button>
-                      <div className="absolute right-0 mt-1 w-max bg-white border border-[#E5E7EB] rounded-lg shadow-lg z-10 hidden group-hover:block">
-                        <div className="py-1">
+                      {activeDropdown?.type === 'actions' && activeDropdown.id === role.id && (
+                        <div
+                          ref={(el) => {
+                            if (el) actionsDropdownRefs.current.set(role.id, el)
+                            else membersDropdownRefs.current.delete(role.id)
+                          }}
+                          className="absolute right-0 mt-1 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10"
+                        >
                           <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50"
                             onClick={() => handleAction(role.id, 'view')}
                           >
                             <svg
@@ -743,7 +854,7 @@ const AdminRoleManagement = () => {
                             View
                           </button>
                           <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-blue-50"
                             onClick={() => handleAction(role.id, 'edit')}
                           >
                             <svg
@@ -762,7 +873,7 @@ const AdminRoleManagement = () => {
                             Edit
                           </button>
                           <button
-                            className="flex items-center w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                            className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
                             onClick={() => handleAction(role.id, 'delete')}
                           >
                             <svg
@@ -781,67 +892,66 @@ const AdminRoleManagement = () => {
                             Delete
                           </button>
                         </div>
-                      </div>
+                      )}
                     </div>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {/* Pagination/Footer */}
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#E5E7EB] text-sm">
-            <div>
-              Showing{' '}
-              <span className="font-medium">
-                {filteredRoles.length > 0 ? '1' : '0'}-{filteredRoles.length}
-              </span>{' '}
-              of <span className="font-medium">{roles.length}</span> Roles
-              {Object.keys(activeFilters).length > 0 && (
-                <span className="text-blue-600 ml-2">({filteredRoles.length} filtered)</span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                className="p-2 rounded border bg-[#062D74] text-white hover:bg-[#0a57e3]"
-                disabled
-                aria-label="Previous page"
-                title="Previous page"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-              </button>
-              <button className="px-3 py-1 rounded border  bg-[#062D74] text-white font-medium">
-                1
-              </button>
-              <button className="px-3 py-1 text-[#4B5563] font-medium hover:bg-[#0a57e3] hover:text-white">
-                2
-              </button>
-              <button
-                className="p-2 rounded border bg-[#062D74] text-white hover:bg-[#0a57e3]"
-                aria-label="Next page"
-                title="Next page"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
-            </div>
+              )
+            })}
+          </tbody>
+        </table>
+        <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 text-sm">
+          <div>
+            Showing{' '}
+            <span className="font-medium">
+              {filteredRoles.length > 0 ? 1 : 0}-{filteredRoles.length}
+            </span>{' '}
+            of <span className="font-medium">{roles.length}</span> Roles
+            {Object.keys(filters).length > 0 && (
+              <span className="text-blue-600 ml-2">({filteredRoles.length} filtered)</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="p-2 rounded border bg-blue-800 text-white" disabled>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+            </button>
+            <button className="px-3 py-1 rounded border bg-blue-800 text-white font-medium">
+              1
+            </button>
+            <button className="px-3 py-1 text-gray-600 font-medium hover:bg-blue-600 hover:text-white">
+              2
+            </button>
+            <button className="p-2 rounded border bg-blue-800 text-white">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </div>
+      <CreateRoleModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false)
+          setEditingRole(null)
+        }}
+        onSubmit={handleRoleSubmit}
+        editData={editingRole}
+      />
     </div>
   )
 }
 
-export default AdminRoleManagement
+export default RoleManagement

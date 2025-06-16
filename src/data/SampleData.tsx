@@ -1,4 +1,24 @@
-import { ContentBlock } from '@/utils/module'
+import { Course } from '@/utils/ModuleType'
+
+export type Permission = {
+  module: boolean | '-'
+  permission: Record<string, boolean>
+}
+export const permissionModuleKeys = [
+  'userManagement',
+  'documentManagement',
+  'taskManagement',
+  'learningPathManagement',
+  'testSkillManagement',
+  'contentManagement',
+] as const
+
+export const reportModuleKeys = [
+  'userReport',
+  'taskReport',
+  'systemReport',
+  'contentReport',
+] as const
 
 export const userData = [
   { id: 1, name: 'Jess Leos', img: '' },
@@ -14,56 +34,117 @@ export const userData = [
 export const roleData = [
   {
     id: 1,
+    class: 'admin',
     name: 'Admin',
-    accessible: 5,
-    member: 5,
+    accessible: {
+      userManagement: ['create', 'edit', 'delete', 'view', 'reset_password', 'assign_role'], // Updated keys
+      documentManagement: ['upload', 'download', 'delete'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: ['John', 'Linda', 'Leak', 'Sok'],
     status: 'Active',
     lastModify: '2025-06-05',
   },
   {
     id: 2,
     name: 'Manager',
-    accessible: 3,
-    member: 8,
+    class: 'admin',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: ['Alice', 'Bob', 'Charlie', 'David', 'Eve', 'Frank', 'Grace', 'Hannah'],
     status: 'Active',
     lastModify: '2025-05-30',
   },
   {
     id: 3,
     name: 'User',
-    accessible: 3,
-    member: 0,
+    class: 'learner',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [], // Note: 'learning_resources' removed or mapped to 'learningPathManagement'
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Inactive',
     lastModify: '2025-05-15',
   },
   {
     id: 4,
-    name: 'User',
-    accessible: 0,
-    member: 0,
+    name: 'Senior',
+    class: 'learner',
+    accessible: {
+      userManagement: [],
+      documentManagement: [],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Inactive',
     lastModify: '2025-05-20',
   },
   {
     id: 5,
     name: 'Moderator',
-    accessible: 3,
-    member: 0,
+    class: 'admin',
+    accessible: {
+      userManagement: ['view'],
+      documentManagement: ['view'],
+      taskManagement: [],
+      learningPathManagement: [],
+      testSkillManagement: [],
+      contentManagement: [],
+      userReport: [],
+      taskReport: [],
+      systemReport: [],
+      contentReport: [],
+    },
+    member: [],
     status: 'Active',
     lastModify: '2025-06-04',
   },
 ]
 
+// permissionModuleData and reportModuleData remain mostly unchanged, but ensure keys are consistent
 export const permissionModuleData = {
   userManagement: {
-    module: false, // Main module toggle
+    module: false,
     permission: {
-      createUser: false,
-      editUser: false,
-      deleteUser: false,
-      viewUsers: false,
-      resetPassword: false,
-      assignRoles: false,
+      create: false,
+      edit: false,
+      delete: false,
+      view: false,
+      reset_password: false,
+      assign_role: false,
     },
   },
   documentManagement: {
@@ -84,7 +165,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -95,7 +176,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -106,7 +187,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -117,7 +198,7 @@ export const permissionModuleData = {
       assign: false,
       complete: false,
       delete: false,
-      viewAll: false,
+      view: false,
       edit: false,
     },
   },
@@ -165,35 +246,43 @@ export const reportModuleData = {
 export const documentsData = [
   {
     id: 1,
-    name: 'DBX Developer Guide',
-    Category: 'frontend',
-    tag: ['getting started', 'guide'],
-    status: 1,
+    title: 'DBX Developer Guide',
+    file: 'dbx_developer_guide.mdx',
+    category: 'frontend',
+    tags: ['getting started', 'guide'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 2,
-    name: 'Key Features Overview',
-    Category: 'backend',
-    tag: ['getting started', 'guide', 'api'],
-    status: 1,
+    title: 'Key Features Overview',
+    file: 'key_features_overview.mdx',
+    category: 'backend',
+    tags: ['getting started', 'guide', 'api'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 3,
-    name: 'Quick Start Tutorial',
-    Category: 'backend',
-    tag: ['guide'],
-    status: 1,
+    title: 'Quick Start Tutorial',
+    file: 'quick_start_tutorial.mdx',
+    category: 'backend',
+    tags: ['guide'],
+    status: 'active',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
   {
     id: 4,
-    name: 'How do I reset my API Key?',
-    Category: 'frontend',
-    tag: [],
-    status: 0,
+    title: 'How do I reset my API Key?',
+    file: 'how_t0_reset_api_key.mdx',
+    category: 'frontend',
+    tags: [],
+    status: 'inactive',
     last_modify: '2025-06-05',
+    description: 'abc',
   },
 ]
 
@@ -218,346 +307,156 @@ export const employeeData = [
     name: 'Alice Johnson',
     gmail: 'alice.johnson@company.com',
     phone: '+1-555-987-6543',
-    emergency_contact: 'Bob Johnson, +1-555-123-4567',
     role: 'Admin',
     position: 'Backend Developer',
     start_date: '2024-03-15',
     bank_account: 'US1234567890',
-    status: 1, // Active
+    status: 'active', // Active
     last_modify: '2025-06-10',
-    password_hash: '$2b$10$4X8vL9k2z3j5m7n9p0q2r3.t5u6v7w8x9y0z1a2b3c4d5e6f7g8h9i',
+    img: '',
   },
   {
     id: 102,
     name: 'Bob Smith',
     gmail: 'bob.smith@company.com',
     phone: '+1-555-456-7890',
-    emergency_contact: 'Carol Smith, +1-555-234-5678',
     role: 'User',
     position: 'Mobile Developer',
     start_date: '2023-11-01',
     bank_account: 'US0987654321',
-    status: 1, // Active
+    status: 'active', // Active
     last_modify: '2025-06-01',
-    password_hash: '$2b$10$9i8h7g6f5e4d3c2b1a0z9y.x8w7v6u5t4r3q2p0n9m8j7k6l5m4n3o',
+    img: '',
   },
   {
     id: 103,
     name: 'Clara Lee',
     gmail: 'clara.lee@company.com',
     phone: '+44-20-1234-5678',
-    emergency_contact: 'David Lee, +44-20-8765-4321',
     role: 'User',
     position: 'Frontend Developer',
     start_date: '2024-07-01',
     bank_account: 'UK5432109876',
-    status: 2, // On Leave
+    status: 'inactive', // On Leave
     last_modify: '2025-06-05',
-    password_hash: '$2b$10$a1b2c3d4e5f6g7h8i9j0k1.l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6',
+    img: '',
   },
   {
     id: 104,
     name: 'David Patel',
     gmail: 'david.patel@company.com',
     phone: '+91-98765-43210',
-    emergency_contact: 'Emma Patel, +91-87654-32109',
     role: 'Admin',
     position: 'DevOps Engineer',
     start_date: '2022-09-10',
     bank_account: 'IN123456789012',
-    status: 0, // Terminated
+    status: 'active', // Terminated
     last_modify: '2025-03-15',
-    password_hash: '$2b$10$z6y5x4w3v2u1t0s9r8q7p6.o5n4m3l2k1j0i9h8g7f6e5d4c3b2a1',
+    img: '',
   },
   {
     id: 105,
     name: 'Emma Wong',
     gmail: 'emma.wong@company.com',
     phone: '+65-9123-4567',
-    emergency_contact: 'Frank Wong, +65-8765-4321',
     role: 'User',
     position: 'QA Engineer',
     start_date: '2025-01-01',
     bank_account: 'SG9876543210',
-    status: 1, // Active
+    status: 'inactive', // Active
     last_modify: '2025-06-10',
-    password_hash: '$2b$10$1a2b3c4d5e6f7g8h9i0j1k.l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a',
+    img: '',
   },
 ]
 
-type Module = {
-  id: number
-  name: string
-  category: string
-  status: number
-  create_date: string
-  tag: string[]
-  learning_path: number[]
-  description: string
-  last_modify: string
-  content: ContentBlock[]
-}
-
-export const moduleData: Module[] = [
+export const moduleData: Course[] = [
   {
     id: 1,
-    name: 'Python for Data Science',
+    title: 'Python for Data Science',
     category: 'Backend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-02-10',
-    tag: ['Python', 'Getting Started', 'Guide'],
+    tags: ['Python', 'Getting Started', 'Guide'],
     learning_path: [201, 202, 203, 204, 205, 207],
     description: 'Master Python for data analysis, visualization, and machine learning.',
     last_modify: '2025-06-08',
-    content: [
+    quiz: [
       {
-        type: 'header',
-        level: 1,
-        content: 'Introduction to Python',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'Python is a high-level, interpreted programming language known for its simplicity and readability. It supports multiple programming paradigms including procedural, object-oriented, and functional programming.',
-      },
-      {
-        type: 'table',
-        headers: ['Name', 'Age', 'Occupation'],
-        rows: [
-          ['Alice', '30', 'Engineer'],
-          ['Bob', '25', 'Designer'],
-          ['Charlie', '35', 'Teacher'],
-        ],
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Why Learn Python?',
-      },
-      {
-        type: 'list',
-        items: [
-          'Easy to learn and read',
-          'Used in data science, web development, automation, AI/ML',
-          'Large community and ecosystem',
-          'Cross-platform compatibility',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'python',
-        code: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Quiz Time!',
-      },
-      {
+        id: '1',
         type: 'mcq',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        options: ['_myVar', '2ndVar', 'my_var', 'MyVar', 'asda'],
-        correctAnswer: 'B',
-      },
-      {
-        type: 'true_false',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        correctAnswer: 'true',
-      },
-      {
-        type: 'code_question',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-        correctAnswer: 'hello',
-        language: 'python',
-      },
-      {
-        type: 'mcq',
-        question: 'Which of the following is NOT a valid variable name in Python?',
-        codeSnippet: `print("Hello, World!")\n\n# A simple function\ndef add(a, b):\n    return a + b\n\nresult = add(5, 3)\nprint(result)`,
-        correctAnswer: 'A',
+        question: 'what is ....',
         options: ['A', 'B', 'C', 'D'],
-        language: 'python',
+        correctAnswer: 'A',
+      },
+      {
+        id: '2',
+        type: 'code_question',
+        question: 'what is ....',
+        codeSnippet: 'asd',
+        language: 'javascript',
+        correctAnswer: 'A',
       },
     ],
   },
   {
     id: 2,
-    name: 'Cloud Computing Essentials',
+    title: 'Cloud Computing Essentials',
     category: 'Backend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-04-05',
-    tag: ['Dart', 'Guide', 'API'],
+    tags: ['Dart', 'Guide', 'API'],
     learning_path: [203],
     description: 'Learn the fundamentals of cloud computing and major platforms.',
     last_modify: '2025-06-09',
-    content: [
-      {
-        type: 'header',
-        level: 1,
-        content: 'Getting Started with Node.js',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'Node.js is an open-source, cross-platform JavaScript runtime environment that executes JavaScript code outside a web browser. It’s commonly used for backend services (APIs, microservices).',
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Core Concepts',
-      },
-      {
-        type: 'list',
-        items: [
-          'Event-driven architecture',
-          'Non-blocking I/O',
-          'NPM package manager',
-          'Single-threaded event loop',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'javascript',
-        code: `const http = require('http');\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'text/plain' });\n  res.end('Hello World\\n');\n});\n\nserver.listen(3000, () => {\n  console.log('Server running at http://localhost:3000/');\n});`,
-      },
-      {
-        type: 'header',
-        level: 1,
-        content: 'Quick Quiz',
-      },
-      {
-        type: 'mcq',
-        question: 'Which module is used to create an HTTP server in Node.js?',
-        options: ['fs', 'http', 'express', 'path'],
-        correctAnswer: 'B',
-      },
-    ],
+    quiz: [],
   },
   {
     id: 3,
-    name: 'GraphQL API Development',
+    title: 'GraphQL API Development',
     category: 'Frontend',
-    status: 1,
+    status: 'published',
+    file: '',
     create_date: '2025-03-15',
-    tag: ['PHP', 'API', 'Laravel'],
+    tags: ['PHP', 'API', 'Laravel'],
     learning_path: [204, 205],
     description: 'Build and optimize APIs using GraphQL with real-world examples.',
     last_modify: '2025-06-07',
-    content: [
-      {
-        type: 'header',
-        level: 1,
-        content: 'React Fundamentals',
-      },
-      {
-        type: 'paragraph',
-        content:
-          'React is a JavaScript library for building user interfaces. It allows developers to create reusable UI components and manage application state efficiently using hooks and context.',
-      },
-      {
-        type: 'header',
-        level: 2,
-        content: 'Key Features of React',
-      },
-      {
-        type: 'list',
-        items: [
-          'Component-based architecture',
-          'Virtual DOM',
-          'Unidirectional data flow',
-          'JSX syntax',
-          'Rich ecosystem (e.g., Redux, Router)',
-        ],
-      },
-      {
-        type: 'code',
-        language: 'javascript',
-        code: `import React from 'react';\n\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}!</h1>;\n}\n\nexport default Greeting;`,
-      },
-      {
-        type: 'header',
-        level: 3,
-        content: 'Test Your Knowledge',
-      },
-      {
-        type: 'mcq',
-        question: 'What does JSX stand for?',
-        options: [
-          'JavaScript XML',
-          'JavaScript Extension',
-          'Java Syntax Extension',
-          'JavaScript and XML',
-        ],
-        correctAnswer: 'D',
-      },
-    ],
+    quiz: [],
   },
   {
     id: 4,
-    name: 'Machine Learning Basics',
+    title: 'Machine Learning Basics',
     category: 'Frontend',
-    status: 2,
+    status: 'draft',
+    file: '',
     create_date: '2025-05-20',
-    tag: ['Typescript', 'Python', 'Javascript'],
+    tags: ['Typescript', 'Python', 'Javascript'],
     learning_path: [206],
     description: 'Introduction to machine learning concepts and algorithms.',
     last_modify: '2025-06-10',
-    content: [],
+    quiz: [],
   },
   {
     id: 5,
-    name: 'Legacy Java Systems',
+    title: 'Legacy Java Systems',
     category: 'Frontend',
-    status: 3,
+    status: 'archived',
     create_date: '2024-12-01',
-    tag: ['Node.js', 'Getting Started', 'Dart'],
+    file: '',
+    tags: ['Node.js', 'Getting Started', 'Dart'],
     learning_path: [207],
     description: 'Maintain and upgrade legacy Java applications.',
     last_modify: '2025-05-30',
-    content: [],
-  },
-  {
-    id: 6,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-06-09',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
-  },
-  {
-    id: 7,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-06-03',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
-  },
-  {
-    id: 8,
-    name: 'Python for Data Science',
-    category: 'Backend',
-    status: 1,
-    create_date: '2025-05-10',
-    tag: ['Python', 'Getting Started', 'Guide'],
-    learning_path: [201, 202],
-    description: 'Master Python for data analysis, visualization, and machine learning.',
-    last_modify: '2025-06-08',
-    content: [],
+    quiz: [],
   },
 ]
 
 export const learningPathData = [
   {
     id: 201,
+    slug: 'data_science_fundamentals',
     title: 'Data Science Fundamentals',
     create_date: '2025-01-20',
     last_modify: '2025-06-08',
@@ -572,6 +471,7 @@ export const learningPathData = [
   },
   {
     id: 202,
+    slug: 'advanced_data_processing',
     title: 'Advanced Data Processing',
     create_date: '2025-02-01',
     last_modify: '2025-06-09',
@@ -586,6 +486,7 @@ export const learningPathData = [
   },
   {
     id: 203,
+    slug: 'cloud_computing_starter',
     title: 'Cloud Computing Starter',
     create_date: '2025-03-10',
     last_modify: '2025-06-09',
@@ -599,6 +500,7 @@ export const learningPathData = [
   },
   {
     id: 204,
+    slug: 'modern_web_devolopment',
     title: 'Modern Web Development',
     create_date: '2025-02-25',
     last_modify: '2025-06-07',
@@ -612,6 +514,7 @@ export const learningPathData = [
   },
   {
     id: 205,
+    slug: 'full_stack_development',
     title: 'Full-Stack Development',
     create_date: '2025-03-01',
     last_modify: '2025-06-08',
@@ -626,6 +529,7 @@ export const learningPathData = [
   },
   {
     id: 206,
+    slug: 'ai_and_machine_learning_intro',
     title: 'AI and Machine Learning Intro',
     create_date: '2025-04-15',
     last_modify: '2025-06-10',
@@ -639,6 +543,7 @@ export const learningPathData = [
   },
   {
     id: 207,
+    slug: 'legacy_systems_maintenance',
     title: 'Legacy Systems Maintenance',
     create_date: '2024-11-15',
     last_modify: '2025-05-30',

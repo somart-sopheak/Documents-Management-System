@@ -1,6 +1,5 @@
 import SkillTests from '@/components/skillTests/admin'
 
-
 export default function Page() {
   const testResults = [
     {

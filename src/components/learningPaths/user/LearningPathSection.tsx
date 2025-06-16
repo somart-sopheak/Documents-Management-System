@@ -92,13 +92,16 @@ const LearningPathSection: React.FC<Props> = ({ learningPaths }) => {
   }, [filerOptions, searchTerm, learningPaths])
 
   useEffect(() => {
-    const grouped = data.reduce((acc, path) => {
-      if (!acc[path.framework]) {
-        acc[path.framework] = []
-      }
-      acc[path.framework].push(path)
-      return acc
-    }, {} as Record<string, typeof data>)
+    const grouped = data.reduce(
+      (acc, path) => {
+        if (!acc[path.framework]) {
+          acc[path.framework] = []
+        }
+        acc[path.framework].push(path)
+        return acc
+      },
+      {} as Record<string, typeof data>
+    )
 
     setGroupedPaths(grouped)
   }, [data])

@@ -144,7 +144,7 @@ interface DocumentCardProps {
   tags: string[]
 }
 
-const DocumentCard: React.FC<DocumentCardProps> = ({ id, title, category, lastModified, tags }) => {
+const DocumentCard: React.FC<DocumentCardProps> = ({ title, category, lastModified, tags }) => {
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
       <h3 className="text-lg font-semibold text-gray-900 mb-3">{title}</h3>

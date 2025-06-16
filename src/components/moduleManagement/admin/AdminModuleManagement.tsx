@@ -2,22 +2,11 @@ import FilterComponent from '@/components/Filter'
 import { icon } from '@/components/Icon'
 import NotFoundResult from '@/components/NotFoundResult'
 import { learningPathData, moduleData } from '@/data/SampleData'
+import { Course } from '@/utils/ModuleType'
 import { getTagClass } from '@/utils/TagUtils'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import CreateModuleModal from '../CreateModuleModal'
-
-type Module = {
-  id: number
-  name: string
-  category: string
-  status: number
-  create_date: string
-  tag: string[]
-  learning_path: number[]
-  description: string
-  last_modify: string
-}
+import CreateCourseModal from '../CreateCourseModal'
 
 type FilterConfig = {
   key: string
@@ -31,23 +20,16 @@ const AdminModuleManagement = () => {
   const [activeFilters, setActiveFilters] = useState<Record<string, unknown>>({})
   const [activeTab, setActiveTab] = useState('Published')
   const [searchTerm, setSearchTerm] = useState('')
-  const [isModelOpen, setIsModalOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const filterRef = useRef<{
     resetFilters: () => void
     resetSingleFilter: (key: string) => void
   }>(null)
   const [expandedModules, setExpandedModules] = useState<number | null>(null)
-  const [selectedModules, setSelectedModules] = useState('')
   const router = useRouter()
 
-  const modules: Module[] = moduleData
+  const courses: Course[] = moduleData
   const tabs = ['Published', 'Draft', 'Archived']
-
-  const statusMap: Record<string, number> = {
-    Published: 1,
-    Draft: 2,
-    Archived: 3,
-  }
 
   const [isHovered, setIsHovered] = useState(false)
   const dropdownRef = useRef<HTMLButtonElement>(null)
@@ -78,7 +60,7 @@ const AdminModuleManagement = () => {
 
   // Dynamically generate tag options from moduleData
   const tagOptions = useMemo(() => {
-    const uniqueTags = Array.from(new Set(moduleData.flatMap((module) => module.tag)))
+    const uniqueTags = Array.from(new Set(moduleData.flatMap((module) => module.tags)))
     return [
       { value: 'All', label: 'All' },
       ...uniqueTags.map((tag) => ({ value: tag, label: tag })),
@@ -144,22 +126,20 @@ const AdminModuleManagement = () => {
     },
   ]
   const filteredModules = useMemo(() => {
-    const currentStatus = statusMap[activeTab]
-
-    return modules.filter((module) => {
+    return courses.filter((course) => {
       // Tab-based status filter
-      if (currentStatus !== undefined && module.status !== currentStatus) {
+      if (course.status.toLowerCase() !== activeTab.toLowerCase()) {
         return false
       }
 
       // Search by name
-      if (searchTerm && !module.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+      if (searchTerm && !course.title.toLowerCase().includes(searchTerm.toLowerCase())) {
         return false
       }
 
       // Category filter
       if (activeFilters.category && activeFilters.category !== 'All') {
-        if (module.category.toLowerCase() !== (activeFilters.category as string).toLowerCase()) {
+        if (course.category.toLowerCase() !== (activeFilters.category as string).toLowerCase()) {
           return false
         }
       }
@@ -169,7 +149,7 @@ const AdminModuleManagement = () => {
       if (
         learningPathFilter !== undefined &&
         learningPathFilter !== '' &&
-        module.learning_path.length !== Number(learningPathFilter)
+        course.learning_path.length !== Number(learningPathFilter)
       ) {
         return false
       }
@@ -177,15 +157,15 @@ const AdminModuleManagement = () => {
       // Tag filter
       if (activeFilters.tag && activeFilters.tag !== 'All') {
         const filterTag = (activeFilters.tag as string).toLowerCase()
-        const moduleTags = module.tag.map((t) => t.toLowerCase())
-        if (!moduleTags.includes(filterTag)) return false
+        const courseTags = course.tags.map((t) => t.toLowerCase())
+        if (!courseTags.includes(filterTag)) return false
       }
 
       // Create Date filter
       if (activeFilters.create_date && activeFilters.create_date !== 'Today') {
         const currentDate = new Date()
         currentDate.setHours(0, 0, 0, 0)
-        const moduleDate = new Date(module.create_date)
+        const moduleDate = new Date(course.create_date)
         moduleDate.setHours(0, 0, 0, 0)
         const diffTime = currentDate.getTime() - moduleDate.getTime()
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
@@ -209,7 +189,7 @@ const AdminModuleManagement = () => {
       if (activeFilters.lastModify && activeFilters.lastModify !== 'Today') {
         const currentDate = new Date()
         currentDate.setHours(0, 0, 0, 0)
-        const moduleDate = new Date(module.last_modify)
+        const moduleDate = new Date(course.last_modify)
         moduleDate.setHours(0, 0, 0, 0)
         const diffTime = currentDate.getTime() - moduleDate.getTime()
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
@@ -231,7 +211,7 @@ const AdminModuleManagement = () => {
 
       return true
     })
-  }, [modules, activeTab, searchTerm, activeFilters])
+  }, [courses, activeTab, searchTerm, activeFilters])
 
   const handleApplyFilter = (filters: Record<string, unknown>) => {
     setActiveFilters(filters)
@@ -351,12 +331,6 @@ const AdminModuleManagement = () => {
               </svg>
               <span>Create Module</span>
             </button>
-            <CreateModuleModal
-              isOpen={isModelOpen}
-              onClose={() => setIsModalOpen(false)}
-              onSubmit={handleClearAll}
-              titleModal="Create Module"
-            />
           </div>
 
           {/* Active Filters Display */}
@@ -374,14 +348,14 @@ const AdminModuleManagement = () => {
                       {key === 'category'
                         ? 'Category'
                         : key === 'tag'
-                        ? 'Tag'
-                        : key == 'learningPath'
-                        ? 'Learning Path '
-                        : key === 'createDate'
-                        ? 'Create Date'
-                        : key === 'lastModify'
-                        ? 'Last Modify'
-                        : key}
+                          ? 'Tag'
+                          : key == 'learningPath'
+                            ? 'Learning Path '
+                            : key === 'createDate'
+                              ? 'Create Date'
+                              : key === 'lastModify'
+                                ? 'Last Modify'
+                                : key}
                       : {String(value)}
                     </span>
                     <button
@@ -438,6 +412,10 @@ const AdminModuleManagement = () => {
                 <span className="bg-[#FF7F0E] w-3 h-3 rounded inline-block"></span>
                 <span>Backend</span>
               </div>
+              <div className="flex items-center gap-1">
+                <span className="bg-[#9e9e9e] w-3 h-3 rounded inline-block"></span>
+                <span>Other</span>
+              </div>
             </div>
           </div>
         </div>
@@ -458,10 +436,9 @@ const AdminModuleManagement = () => {
                   className="flex items-center w-full justify-between p-4 cursor-pointer hover:bg-gray-50"
                   onClick={() => {
                     toggleExpanded(module.id)
-                    setSelectedModules(module.name)
                   }}
                 >
-                  <h3 className="text-lg font-medium text-gray-900">{module.name}</h3>
+                  <h3 className="text-lg font-medium text-gray-900">{module.title}</h3>
                   <icon.chevronDown
                     className={`w-5 h-5 text-gray-400 transform transition-transform ${
                       expandedModules === module.id ? 'rotate-180' : ''
@@ -506,7 +483,7 @@ const AdminModuleManagement = () => {
                                 type="button"
                                 ref={dropdownRef}
                                 className="flex rounded text-[#6B7280] text-sm gap-1 focus:outline-none items-center"
-                                aria-label={`View learning paths for ${module.name}`}
+                                aria-label={`View learning paths for ${module.title}`}
                               >
                                 <span>{module.learning_path.length}</span>
                                 <span className="transform transition-transform duration-200 group-hover:rotate-180">
@@ -539,7 +516,7 @@ const AdminModuleManagement = () => {
                         {/* Tags */}
                         <div>
                           <ul className="py-2 overflow-y-auto text-gray-700 flex flex-row flex-wrap gap-2">
-                            {module.tag.map((tag, index) => {
+                            {module.tags.map((tag, index) => {
                               const tagClass = getTagClass(tag)
                               return (
                                 <li key={index}>
@@ -555,23 +532,43 @@ const AdminModuleManagement = () => {
                         </div>
                         {/* Action Buttons */}
                         <div className="flex items-center gap-3">
-                          <button
-                            className="bg-[#edecec] text-black px-3 mx-3 py-1 rounded-md"
+                          {/* <button
+                            className="bg-[#edecec] text-black rounded-md px-4 py-2"
                             onClick={() => {
-                              if (!module.name) {
+                              if (!module.title) {
                                 alert('Please enter a module title first.')
                                 return
                               }
                               router.push(
                                 `/module-management/preview/${encodeURIComponent(
-                                  module.name.toLowerCase().replace(/\s+/g, '_')
+                                  module.title.toLowerCase().replace(/\s+/g, '_')
                                 )}`
                               )
                             }}
                           >
                             Preview
+                          </button> */}
+                          <button
+                            className="bg-[#edecec] text-black rounded-md px-4 py-2"
+                            onClick={() => {
+                              if (!module.title) {
+                                alert('Please enter a module title first.')
+                                return
+                              }
+                              router.push(
+                                `/module-management/preview/sample` // Using fixed 'sample' route
+                              )
+                            }}
+                          >
+                            Preview
                           </button>
-                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                          <button
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                            onClick={() => {
+                              // setSelectedModule(module) // Set the selected module for edit
+                              setIsModalOpen(true)
+                            }}
+                          >
                             Edit
                           </button>
                           <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
@@ -589,6 +586,11 @@ const AdminModuleManagement = () => {
           <NotFoundResult text="No learning paths found!" />
         )}
       </div>
+      <CreateCourseModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={() => console.log('hello')}
+      />
     </div>
   )
 }

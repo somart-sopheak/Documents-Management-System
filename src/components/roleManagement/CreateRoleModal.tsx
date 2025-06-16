@@ -1,6 +1,14 @@
 import { icon } from '@/components/Icon'
-import { permissionModuleData, reportModuleData, userData } from '@/data/SampleData'
-import { useState } from 'react'
+import {
+  permissionModuleData,
+  permissionModuleKeys,
+  reportModuleData,
+  reportModuleKeys,
+  userData,
+} from '@/data/SampleData'
+import { useEffect, useState } from 'react'
+import { CustomDropdown } from '../CustomDropdown'
+import InputField from '../InputField'
 
 type SubPermission = {
   [key: string]: boolean
@@ -11,22 +19,15 @@ type Permission = {
   permission: SubPermission
 }
 
-type FormData = {
-  roleName: string
-  member: string[]
-  description: string
-  status: boolean
-  permissions: Record<string, Permission>
-  reports: Record<string, Permission>
-}
-
 export type RoleModalData = {
   roleName: string
+  class: string
   member: string[]
   description: string
-  status: boolean
+  status: string
   permissions: Record<string, Permission>
   reports: Record<string, Permission>
+  accessible?: Record<string, string[] | undefined>
 }
 
 type ModuleConfig = {
@@ -38,17 +39,37 @@ type Props = {
   isOpen: boolean
   onClose: () => void
   onSubmit: (data: RoleModalData) => void
+  editData?: RoleModalData | null
 }
 
-export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
-  const [formData, setFormData] = useState<RoleModalData>({
-    roleName: '',
-    member: [],
-    description: '',
-    status: false,
-    permissions: permissionModuleData,
-    reports: reportModuleData,
-  })
+export default function CreateRoleModal({ isOpen, onClose, onSubmit, editData = null }: Props) {
+  const [formData, setFormData] = useState<RoleModalData>(
+    editData || {
+      roleName: '',
+      member: [],
+      class: '',
+      description: '',
+      status: '',
+      permissions: permissionModuleData,
+      reports: reportModuleData,
+      accessible: {
+        ...permissionModuleKeys.reduce(
+          (acc, key) => {
+            acc[key] = []
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
+        ...reportModuleKeys.reduce(
+          (acc, key) => {
+            acc[key] = []
+            return acc
+          },
+          {} as Record<string, string[]>
+        ),
+      },
+    }
+  )
 
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({
     userManagement: false,
@@ -70,67 +91,67 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
     userManagement: {
       label: 'User Management',
       subPermission: [
-        { key: 'createUser', label: 'Create User' },
-        { key: 'editUser', label: 'Edit User' },
-        { key: 'deleteUser', label: 'Delete User' },
-        { key: 'viewUsers', label: 'View User' },
-        { key: 'resetPassword', label: 'Reset Password' },
-        { key: 'assignRoles', label: 'Assign Roles' },
+        { key: 'create', label: 'Create' },
+        { key: 'edit', label: 'Edit' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'view', label: 'View' },
+        { key: 'reset_password', label: 'Reset Password' },
+        { key: 'assign_role', label: 'Assign Role' },
       ],
     },
     documentManagement: {
       label: 'Document Management',
       subPermission: [
-        { key: 'upload', label: 'Upload Documents' },
-        { key: 'download', label: 'Download Documents' },
-        { key: 'delete', label: 'Delete Documents' },
-        { key: 'share', label: 'Share Documents' },
-        { key: 'view', label: 'View Documents' },
-        { key: 'edit', label: 'Edit Documents' },
+        { key: 'upload', label: 'Upload' },
+        { key: 'download', label: 'Download' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'share', label: 'Share' },
+        { key: 'view', label: 'View' },
+        { key: 'edit', label: 'Edit' },
       ],
     },
     taskManagement: {
       label: 'Task Management',
       subPermission: [
-        { key: 'create', label: 'Create Task' },
-        { key: 'assign', label: 'Assign Task' },
-        { key: 'complete', label: 'Complete Task' },
-        { key: 'delete', label: 'Delete Task' },
-        { key: 'viewAll', label: 'View All Tasks' },
-        { key: 'edit', label: 'Edit Task' },
+        { key: 'create', label: 'Create' },
+        { key: 'assign', label: 'Assign' },
+        { key: 'complete', label: 'Complete' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'view', label: 'View' },
+        { key: 'edit', label: 'Edit' },
       ],
     },
     learningPathManagement: {
       label: 'Learning Path Management',
       subPermission: [
-        { key: 'create', label: 'Create Learning Path' },
-        { key: 'assign', label: 'Assign Learning Path' },
-        { key: 'complete', label: 'Complete Learning Path' },
-        { key: 'delete', label: 'Delete Learning Path' },
-        { key: 'viewAll', label: 'View All Learning Paths' },
-        { key: 'edit', label: 'Edit Learning Path' },
+        { key: 'create', label: 'Create' },
+        { key: 'assign', label: 'Assign' },
+        { key: 'complete', label: 'Complete' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'view', label: 'View' },
+        { key: 'edit', label: 'Edit' },
       ],
     },
     testSkillManagement: {
       label: 'Test Skill Management',
       subPermission: [
-        { key: 'create', label: 'Create Test' },
-        { key: 'assign', label: 'Assign Test' },
-        { key: 'complete', label: 'Complete Test' },
-        { key: 'delete', label: 'Delete Test' },
-        { key: 'viewAll', label: 'View All Tests' },
-        { key: 'edit', label: 'Edit Test' },
+        { key: 'create', label: 'Create' },
+        { key: 'assign', label: 'Assign' },
+        { key: 'complete', label: 'Complete' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'view', label: 'View' },
+        { key: 'edit', label: 'Edit' },
       ],
     },
     contentManagement: {
       label: 'Content Management',
       subPermission: [
-        { key: 'create', label: 'Create Content' },
-        { key: 'assign', label: 'Assign Content' },
-        { key: 'complete', label: 'Complete Content' },
-        { key: 'delete', label: 'Delete Content' },
-        { key: 'viewAll', label: 'View All Content' },
-        { key: 'edit', label: 'Edit Content' },
+        { key: 'create', label: 'Create' },
+        { key: 'assign', label: 'Assign' },
+        { key: 'complete', label: 'Complete' },
+        { key: 'delete', label: 'Delete' },
+        { key: 'view', label: 'View' },
+        { key: 'edit', label: 'Edit' },
       ],
     },
   }
@@ -174,13 +195,48 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
     },
   }
 
+  useEffect(() => {
+    if (editData) {
+      setFormData(editData)
+    } else {
+      setFormData({
+        roleName: '',
+        member: [],
+        class: '',
+        description: '',
+        status: '',
+        permissions: permissionModuleData,
+        reports: reportModuleData,
+        accessible: {
+          ...permissionModuleKeys.reduce(
+            (acc, key) => {
+              acc[key] = []
+              return acc
+            },
+            {} as Record<string, string[]>
+          ),
+          ...reportModuleKeys.reduce(
+            (acc, key) => {
+              acc[key] = []
+              return acc
+            },
+            {} as Record<string, string[]>
+          ),
+        },
+      })
+    }
+  }, [editData])
+
   const toggleModule = (moduleKey: string) => {
     setExpandedModules((prev) => {
       // If opening a new one, close others
-      const newState = Object.keys(prev).reduce((acc, key) => {
-        acc[key] = key === moduleKey ? !prev[key] : false
-        return acc
-      }, {} as Record<string, boolean>)
+      const newState = Object.keys(prev).reduce(
+        (acc, key) => {
+          acc[key] = key === moduleKey ? !prev[key] : false
+          return acc
+        },
+        {} as Record<string, boolean>
+      )
 
       // Only scroll if we're expanding
       if (!prev[moduleKey]) {
@@ -199,15 +255,19 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
   const handleSelectAll = (checked: boolean, section: 'permissions' | 'reports') => {
     setFormData((prev) => {
       const updatedSection = { ...prev[section] }
-      Object.keys(updatedSection).forEach((moduleKey) => {
-        const module = updatedSection[moduleKey]
+      const keys = section === 'permissions' ? permissionModuleKeys : reportModuleKeys
+      keys.forEach((moduleKey) => {
+        const moduleData = updatedSection[moduleKey]
         updatedSection[moduleKey] = {
           ...module,
           module: checked,
-          permission: Object.keys(module.permission).reduce((acc, key) => {
-            acc[key] = checked
-            return acc
-          }, {} as Record<string, boolean>),
+          permission: Object.keys(moduleData.permission).reduce(
+            (acc, key) => {
+              acc[key] = checked
+              return acc
+            },
+            {} as Record<string, boolean>
+          ),
         }
       })
       return {
@@ -217,17 +277,22 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
     })
   }
 
-  const handleModuleSelect = (
+  const handleModuleSelect = <S extends 'permissions' | 'reports'>(
     moduleKey: string,
     checked: boolean,
-    section: 'permissions' | 'reports'
+    section: S
   ) => {
     setFormData((prev) => {
-      const currentModule = prev[section][moduleKey]
-      const updatedPermission = Object.keys(currentModule.permission).reduce((acc, key) => {
-        acc[key] = checked
-        return acc
-      }, {} as Record<string, boolean>)
+      // Type assertion since we know moduleKey exists in the section
+      const currentModule = prev[section][moduleKey as keyof (typeof prev)[typeof section]]
+
+      const updatedPermission = Object.keys(currentModule.permission).reduce(
+        (acc, key) => {
+          acc[key] = checked
+          return acc
+        },
+        {} as Record<string, boolean>
+      )
 
       return {
         ...prev,
@@ -243,13 +308,32 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
     })
   }
 
-  const handlePermissionSelect = (
+  const handlePermissionSelect = <S extends 'permissions' | 'reports'>(
     moduleKey: string,
     subKey: string,
-    section: 'permissions' | 'reports'
+    section: S
   ) => {
     setFormData((prev) => {
-      const currentModule = prev[section][moduleKey]
+      const moduleData = section === 'permissions' ? permissionModuleData : reportModuleData
+      const currentModule = (prev[section] as Record<string, Permission>)[moduleKey] || {
+        module: false,
+        permission: (() => {
+          // Help TS narrow the type of moduleData
+          if (section === 'permissions') {
+            return (
+              (moduleData as typeof permissionModuleData)[
+                moduleKey as keyof typeof permissionModuleData
+              ]?.permission || {}
+            )
+          } else {
+            return (
+              (moduleData as typeof reportModuleData)[moduleKey as keyof typeof reportModuleData]
+                ?.permission || {}
+            )
+          }
+        })(),
+      }
+
       const updatedPermission = {
         ...currentModule.permission,
         [subKey]: !currentModule.permission[subKey],
@@ -258,7 +342,6 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
       const keys = Object.keys(updatedPermission)
       const allChecked = keys.every((key) => updatedPermission[key])
       const someChecked = keys.some((key) => updatedPermission[key])
-
       const newModuleState: boolean | '-' = allChecked ? true : someChecked ? '-' : false
 
       return {
@@ -275,6 +358,18 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
     })
   }
 
+  const clearForm = () => {
+    setFormData({
+      roleName: '',
+      member: [],
+      class: '',
+      description: '',
+      status: '',
+      permissions: permissionModuleData,
+      reports: reportModuleData,
+    })
+  }
+
   const handleCancel = () => {
     setExpandedModules({
       userManagement: false,
@@ -288,7 +383,13 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
       systemReport: false,
       contentReport: false,
     })
+    clearForm()
     onClose()
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   // Filter users based on search term
@@ -316,13 +417,18 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 modalBackgroundColor bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar">
+    <div
+      className="fixed inset-0 z-20 flex items-center justify-center bg-black bg-opacity-50 modalBackgroundColor"
+      onClick={handleCancel}
+    >
+      <div
+        className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-auto scrollbarHidden"
+        onClick={(e) => e.stopPropagation()} // Add this line
+      >
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold text-gray-900">Create New Role</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors">
-            <icon.closeSign size={24} />
-          </button>
+          <h2 className="text-xl font-semibold text-gray-900">
+            {editData ? 'Edit Role' : 'Create New Role'}
+          </h2>
         </div>
 
         <form
@@ -331,43 +437,35 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
             onSubmit(formData)
             onClose()
           }}
-          className="p-6 space-y-6"
+          className="p-6 space-y-4"
         >
           <div className="flex gap-6 justify-center items-center">
             <div className="flex-1">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Role Name</label>
-              <input
+              <InputField
+                label="Role Name"
+                name="roleName"
                 type="text"
                 value={formData.roleName}
+                onChange={handleInputChange}
                 placeholder="Enter a unique name for this role"
-                className="w-full px-3 py-2 border text-[#9CA3AF] border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
               />
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
-                    formData.status
-                      ? 'bg-[#DCFCE7] border-[#15803D]'
-                      : 'bg-[#FEE2E2] border-[#B91C1C]'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full transition-transform ${
-                      formData.status ? 'translate-x-6 bg-[#15803D]' : 'translate-x-1 bg-[#B91C1C]'
-                    }`}
-                  />
-                </button>
-                <span className="text-sm text-gray-600">
-                  {formData.status ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-            </div>
           </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <CustomDropdown
+              label="Class"
+              options={['Admin', 'Leaner']}
+              selectedValue={formData.class}
+              onChange={(value) => setFormData((prev) => ({ ...prev, class: value }))}
+            />
+            <CustomDropdown
+              label="Status"
+              options={['Active', 'Inactive']}
+              selectedValue={formData.status}
+              onChange={(value) => setFormData((prev) => ({ ...prev, status: value }))}
+            />
+          </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Member (Optional)
@@ -376,7 +474,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
               <button
                 type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-left flex items-center justify-between ${
+                className={`w-full shadow-sm px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-left flex items-center justify-between ${
                   dropdownOpen ? 'ring-blue-500 ring-2 border-transparent' : ''
                 }`}
               >
@@ -391,7 +489,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                       </span>
                     ))
                   ) : (
-                    <span className="text-[#c4c8cf]">Choose user</span>
+                    <span className="text-gray-400">Choose user</span>
                   )}
                 </div>
 
@@ -460,17 +558,17 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
               )}
             </div>
           </div>
-
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
             <textarea
+              name="description"
               value={formData.description}
+              onChange={handleInputChange}
               placeholder="Enter role description"
               rows={4}
-              className="w-full px-3 py-2 border text-[#9CA3AF] border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="w-full px-3 py-2 shadow-sm border text-black placeholder:text-gray-400 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             />
           </div>
-
           {/* Permissions Section */}
           <div>
             <h3 className="text-lg font-medium text-gray-900 mb-4">Permissions</h3>
@@ -486,7 +584,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                   />
                 </div>
               </div>
-              {Object.entries(permissionConfig).map(([moduleKey, moduleData]) => (
+              {permissionModuleKeys.map((moduleKey) => (
                 <div
                   key={moduleKey}
                   id={`module-${moduleKey}`}
@@ -504,17 +602,19 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                           expandedModules[moduleKey] ? 'rotate-0' : '-rotate-90'
                         }`}
                       />
-                      {moduleData.label}
+                      {permissionConfig[moduleKey].label}
                     </button>
                     <div className="relative">
                       <input
                         type="checkbox"
-                        checked={formData.permissions[moduleKey]?.module === true}
+                        id={`module-checkbox-${moduleKey}`}
+                        checked={
+                          formData.permissions[moduleKey].module === true ||
+                          formData.permissions[moduleKey].module === '-'
+                        }
                         ref={(el) => {
-                          if (el && formData.permissions[moduleKey]) {
-                            el.indeterminate =
-                              formData.permissions[moduleKey].module !== true &&
-                              formData.permissions[moduleKey].module !== false
+                          if (el) {
+                            el.indeterminate = formData.permissions[moduleKey].module === '-'
                           }
                         }}
                         onChange={(e) =>
@@ -526,7 +626,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                   </div>
                   {expandedModules[moduleKey] && (
                     <div className="pl-10 pb-3">
-                      {moduleData.subPermission.map(({ key, label }) => (
+                      {permissionConfig[moduleKey].subPermission.map(({ key, label }) => (
                         <label
                           key={key}
                           htmlFor={`permission-${moduleKey}-${key}`}
@@ -535,7 +635,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                           <input
                             type="checkbox"
                             id={`permission-${moduleKey}-${key}`}
-                            checked={formData.permissions[moduleKey].permission[key]}
+                            checked={formData.permissions[moduleKey].permission[key] || false}
                             onChange={() => handlePermissionSelect(moduleKey, key, 'permissions')}
                             className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 mr-3"
                           />
@@ -550,8 +650,6 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
               ))}
             </div>
           </div>
-
-          {/* Reports Section */}
           <div>
             <h3 className="text-lg font-medium text-gray-900 mb-4">Reports</h3>
             <div className="border border-gray-200 rounded-md">
@@ -566,7 +664,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                   />
                 </div>
               </div>
-              {Object.entries(reportConfig).map(([moduleKey, moduleData]) => (
+              {reportModuleKeys.map((moduleKey) => (
                 <div
                   key={moduleKey}
                   id={`module-${moduleKey}`}
@@ -584,17 +682,19 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                           expandedModules[moduleKey] ? 'rotate-0' : '-rotate-90'
                         }`}
                       />
-                      {moduleData.label}
+                      {reportConfig[moduleKey].label}
                     </button>
                     <div className="relative">
                       <input
                         type="checkbox"
-                        checked={formData.reports[moduleKey]?.module === true}
+                        id={`report-checkbox-${moduleKey}`}
+                        checked={
+                          formData.reports[moduleKey].module === true ||
+                          formData.reports[moduleKey].module === '-'
+                        }
                         ref={(el) => {
-                          if (el && formData.reports[moduleKey]) {
-                            el.indeterminate =
-                              formData.reports[moduleKey].module !== true &&
-                              formData.reports[moduleKey].module !== false
+                          if (el) {
+                            el.indeterminate = formData.reports[moduleKey].module === '-'
                           }
                         }}
                         onChange={(e) => handleModuleSelect(moduleKey, e.target.checked, 'reports')}
@@ -604,7 +704,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                   </div>
                   {expandedModules[moduleKey] && (
                     <div className="pl-10 pb-3">
-                      {moduleData.subPermission.map(({ key, label }) => (
+                      {reportConfig[moduleKey].subPermission.map(({ key, label }) => (
                         <label
                           key={key}
                           htmlFor={`report-${moduleKey}-${key}`}
@@ -613,7 +713,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
                           <input
                             type="checkbox"
                             id={`report-${moduleKey}-${key}`}
-                            checked={formData.reports[moduleKey].permission[key]}
+                            checked={formData.reports[moduleKey].permission[key] || false}
                             onChange={() => handlePermissionSelect(moduleKey, key, 'reports')}
                             className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 mr-3"
                           />
@@ -628,7 +728,7 @@ export default function CreateRoleModal({ isOpen, onClose, onSubmit }: Props) {
               ))}
             </div>
           </div>
-
+          {/* Action Button */}
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"

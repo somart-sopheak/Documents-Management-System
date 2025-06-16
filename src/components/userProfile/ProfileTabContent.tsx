@@ -152,15 +152,15 @@ const CourseContent = () => {
                   course.status === 'completed'
                     ? 'bg-green-100 text-green-800'
                     : course.status === 'in-progress'
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'bg-gray-100 text-gray-800'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-gray-100 text-gray-800'
                 }`}
               >
                 {course.status === 'completed'
                   ? 'Completed'
                   : course.status === 'in-progress'
-                  ? 'In Progress'
-                  : 'Not Started'}
+                    ? 'In Progress'
+                    : 'Not Started'}
               </span>
             </div>
 
@@ -204,15 +204,15 @@ const CourseContent = () => {
                 course.status === 'completed'
                   ? 'bg-green-100 text-green-800 hover:bg-green-200'
                   : course.status === 'in-progress'
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
               }`}
             >
               {course.status === 'completed'
                 ? 'Review Course'
                 : course.status === 'in-progress'
-                ? 'Continue'
-                : 'Start Course'}
+                  ? 'Continue'
+                  : 'Start Course'}
             </button>
           </div>
         ))}

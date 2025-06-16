@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import { useState } from 'react'
+import DatePicker from 'react-datepicker'
+import 'react-datepicker/dist/react-datepicker.css'
 
 const DateRangeDropdown = () => {
-  const [dateRange, setDateRange] = useState<string>('');
-  const [startDate, setStartDate] = useState<Date | null>(null);
-  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [dateRange, setDateRange] = useState<string>('')
+  const [startDate, setStartDate] = useState<Date | null>(null)
+  const [endDate, setEndDate] = useState<Date | null>(null)
 
   return (
     <div className="flex flex-col w-1/4 space-y-2">
@@ -66,7 +66,7 @@ const DateRangeDropdown = () => {
         </div>
       )}
     </div>
-  );
-};
+  )
+}
 
-export default DateRangeDropdown;
+export default DateRangeDropdown

@@ -2,7 +2,14 @@
 
 import { availableTags, moduleData } from '@/data/SampleData'
 import { getTagClass } from '@/utils/TagUtils'
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor } from '@dnd-kit/core'
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+} from '@dnd-kit/core'
 import {
   arrayMove,
   SortableContext,
@@ -15,18 +22,20 @@ import { createPortal } from 'react-dom'
 import { CustomDropdown } from '../CustomDropdown'
 import { icon } from '../Icon'
 import ModuleSelectionModal from './ModuleSelectModal'
+import { Course } from '@/utils/ModuleType'
 
-type Module = {
-  id: number
-  name: string
-  category: string
-  status: number
-  create_date: string
-  tag: string[]
-  learning_path: number[]
-  description: string
-  last_modify: string
-}
+// type Module = {
+//   id: number
+//   name: string
+//   category: string
+//   status: number
+//   create_date: string
+//   tag: string[]
+//   learning_path: number[]
+//   description: string
+//   last_modify: string
+//   content: ContentBlock[]
+// }
 
 type Path = {
   id: number
@@ -50,7 +59,7 @@ type ModalProps = {
 }
 
 // Draggable Module Card Component
-const SortableModuleCard = ({ module }: { module: Module }) => {
+const SortableModuleCard = ({ module }: { module: Course }) => {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
     id: module.id,
   })
@@ -69,7 +78,7 @@ const SortableModuleCard = ({ module }: { module: Module }) => {
       className="p-3 bg-white border border-gray-200 rounded-md shadow-sm cursor-grab w-full mr-2
       "
     >
-      {module.name}
+      {module.title}
     </div>
   )
 }
@@ -87,13 +96,13 @@ export default function CreateLearningPathModal({ isOpen, onClose, onSubmit, pat
   const [isModuleModalOpen, setIsModuleModalOpen] = useState(false)
 
   // Drag & Drop
-  const [selectedModules, setSelectedModules] = useState<Module[]>(
-    path?.step
-      ? path.step
-          .map((id) => moduleData.find((mod) => mod.id === id))
-          .filter((mod): mod is Module => Boolean(mod))
-      : []
-  )
+  const [selectedModules, setSelectedModules] = useState<Course[]>(() => {
+    if (!path?.step) return []
+
+    return path.step
+      .map((id) => moduleData.find((mod) => mod.id === id))
+      .filter((mod): mod is Course => Boolean(mod))
+  })
 
   const toggleTag = (tag: string) => {
     if (tags.includes(tag)) {
@@ -132,7 +141,7 @@ export default function CreateLearningPathModal({ isOpen, onClose, onSubmit, pat
     onClose()
   }
 
-  const handleDragEnd = (event: any) => {
+  const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
 
     if (!over) return

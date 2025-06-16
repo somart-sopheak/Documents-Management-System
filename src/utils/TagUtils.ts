@@ -1,5 +1,4 @@
 // src/utils/tagUtils.ts
-
 export const getTagClass = (tag: string): string => {
   const normalizedTag = tag.toLowerCase().replace(/\s+/g, '-') as keyof typeof tagClassMap
   return tagClassMap[normalizedTag] || 'tag-default'

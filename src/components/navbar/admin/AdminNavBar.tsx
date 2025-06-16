@@ -5,7 +5,7 @@ import NavItem from '@/components/NavItem'
 import { useAuth } from '@/context/AuthContext'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 type HeaderProps = {
@@ -19,7 +19,6 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
   const { user } = useAuth()
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
-  const router = useRouter()
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -73,7 +72,7 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
     <nav
       className={`fixed left-0 top-0 h-full ${
         isCollapsed ? 'w-16 md:w-20' : 'w-fit'
-      } bg-[#062D74] text-white shadow-lg flex flex-col transition-all duration-300 ease-in-out z-50`}
+      } bg-[#062D74] text-white shadow-lg flex flex-col transition-all duration-300 ease-in-out z-10`}
     >
       {/* Logo Section */}
       <div
@@ -197,8 +196,8 @@ const AdminNavBar = ({ logout, isCollapsed, setIsCollapsed }: HeaderProps) => {
         <NavItem
           icon={<icon.settings />}
           text="Settings"
-          link="/admin/setting"
-          active={isActive('/admin/setting')}
+          link="/setting"
+          active={isActive('/setting')}
           collapsed={isCollapsed}
         />
       </div>

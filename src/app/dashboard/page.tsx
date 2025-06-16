@@ -26,52 +26,44 @@ export default function DashboardPage() {
     )
   }
 
-  const isAdmin = user && user.role === UserRole.ADMIN
+  const renderContent = () => {
+    if (!user) return null
 
-  return (
-    <div className="min-h-screen bg-[#f3f4f6] flex flex-col">
-      <div className="flex flex-1">
-        {/* Sidebar on the left */}
-        <div className="flex-shrink-0">
-          {isAdmin ? (
+    switch (user.role) {
+      case UserRole.ADMIN:
+        return (
+          <>
             <AdminNavBar
               logout={logout}
               isCollapsed={isCollapsed}
               setIsCollapsed={setIsCollapsed}
             />
-          ) : (
+            <div
+              className={`flex-1 ${
+                isCollapsed ? 'pl-20' : 'pl-[315px]'
+              } overflow-hidden custom-scrollbar`}
+            >
+              <AdminDashboard />
+            </div>
+          </>
+        )
+      case UserRole.USER:
+        return (
+          <>
             <UserNavBar logout={logout} />
-          )}
-        </div>
-        {/* Main Content Area fills available space */}
-        <div className={`flex-1 ${isCollapsed ? 'pl-20' : 'pl-[315px]'} overflow-auto`}>
-          <div>{isAdmin ? <AdminDashboard /> : user && <UserDashboard user={user} />}</div>
-        </div>
-      </div>
+            <div className="flex-1 overflow-hidden custom-scrollbar">
+              <UserDashboard user={user} />
+            </div>
+          </>
+        )
+      default:
+        return null // Fallback for unexpected roles
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f3f4f6] flex flex-col overflow-hidden">
+      <div className="flex flex-1">{renderContent()}</div>
     </div>
   )
-
-  // return (
-  //   <AnimatePresence>
-  //     {user && (
-  //       <motion.div
-  //         initial={{ opacity: 0 }}
-  //         animate={{ opacity: 1 }}
-  //         transition={{ duration: 0.5 }}
-  //         className="min-h-screen bg-[#f3f4f6] flex flex-col"
-  //       >
-  //         <div className="flex flex-1">
-  //           {/* Sidebar on the left */}
-  //           <div className="flex-shrink-0">
-  //             {isAdmin ? <AdminNavBar logout={logout} /> : <UserNavBar logout={logout} />}
-  //           </div>
-  //           {/* Main Content Area fills available space */}
-  //           <div className="flex-1 pl-[340px] overflow-auto">
-  //             <div>{isAdmin ? <AdminDashboard /> : user && <UserDashboard user={user} />}</div>
-  //           </div>
-  //         </div>
-  //       </motion.div>
-  //     )}
-  //   </AnimatePresence>
-  // );
 }

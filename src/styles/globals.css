@@ -1,7 +1,7 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
-  --background: #062D74;
+  --background: #062d74;
   --foreground: #171717;
 }
 
@@ -25,11 +25,8 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-
 .modalBackgroundColor {
-  background-color: rgba(10,
-      87,
-      227, 0.2);
+  background-color: rgba(10, 87, 227, 0.2);
 }
 
 .scrollbarHidden::-webkit-scrollbar {
@@ -41,14 +38,14 @@ body {
   scrollbar-width: none;
 }
 
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
 /* For Firefox */
-input[type="number"] {
+input[type='number'] {
   -moz-appearance: textfield;
 }
 
@@ -69,7 +66,7 @@ input[type="number"] {
 .custom-scrollbar {
   /* Firefox support */
   scrollbar-width: thin;
-  scrollbar-color: #062D74 #f1f1f1;
+  scrollbar-color: #062d74 #f1f1f1;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -86,7 +83,7 @@ input[type="number"] {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #062D74;
+  background: #062d74;
   border-radius: 8px;
   transition: background 0.3s ease;
 }
@@ -105,7 +102,6 @@ input[type="number"] {
   border-radius: 1.5rem;
   white-space: nowrap;
   border: 1px solid;
-
 }
 
 .tag-badge:hover {
@@ -113,53 +109,53 @@ input[type="number"] {
 }
 
 .tag-api {
-   border-color: #00897B;
+  border-color: #00897b;
 }
 
 .tag-getting-started {
-   border-color: #26C026;
+  border-color: #26c026;
 }
 
 .tag-guide {
-   border-color: #F57C00;
+  border-color: #f57c00;
 }
 
 .tag-javascript {
-   border-color: #F7DF1E;
+  border-color: #f7df1e;
 }
 
 .tag-typescript {
-   border-color: #007ACC;
+  border-color: #007acc;
 }
 
 .tag-framework {
-   border-color: #6A1B9A;
+  border-color: #6a1b9a;
 }
 
 .tag-laravel {
-   border-color: #FF2D20;
+  border-color: #ff2d20;
 }
 
 .tag-php {
-   border-color: #777BB4;
+  border-color: #777bb4;
 }
 
 .tag-node-js {
-   border-color: #3C873A;
+  border-color: #3c873a;
 }
 
 .tag-python {
-   border-color: #306998;
+  border-color: #306998;
 }
 
 .tag-dart {
-   border-color: #0175C2;
+  border-color: #0175c2;
 }
 
 .tag-flutter {
-   border-color: #02569B;
+  border-color: #02569b;
 }
 
 .tag-default {
-   border-color: #6B7280;
+  border-color: #6b7280;
 }

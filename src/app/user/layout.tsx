@@ -11,7 +11,7 @@ import { ReactNode } from 'react'
 export default function DashboardPage({ children }: { children: ReactNode }) {
   const { user, logout, isLoading } = useAuth()
   const router = useRouter()
-  const { isCollapsed, setIsCollapsed } = useSidebar()
+  const { isCollapsed } = useSidebar()
 
   useEffect(() => {
     if (!isLoading && !user) {
